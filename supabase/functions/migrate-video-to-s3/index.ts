@@ -1,7 +1,9 @@
 import { corsHeaders } from "https://esm.sh/@supabase/supabase-js@2.95.0/cors";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 
-const API_URL = "https://connector-gateway.lovable.dev";
+import { getR2Config, signUpload, StorageNotConnectedError } from "../_shared/objectStorage.ts";
+import { isOnObjectStorage } from "../_shared/objectStorageConfig.ts";
+
 const MAX_VIDEOS_PER_REQUEST = 3;
 const MAX_BUFFER_BYTES = 50 * 1024 * 1024;
 
@@ -23,14 +25,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    const AWS_S3_API_KEY = Deno.env.get("AWS_S3_API_KEY");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
-    if (!AWS_S3_API_KEY) throw new Error("AWS_S3_API_KEY not configured");
 
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
@@ -81,6 +78,10 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Admin moves go to Cloudflare only: refuse rather than quietly add to AWS.
+    const r2 = getR2Config();
+    if (!r2) throw new StorageNotConnectedError();
+
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
     const urlCol = "cloud_url";
@@ -108,8 +109,8 @@ Deno.serve(async (req) => {
           results.push({ id: r.id, status: "skipped", message: "No source URL" });
           continue;
         }
-        if (sourceUrl.includes("amazonaws.com") || sourceUrl.includes(".s3.")) {
-          results.push({ id: r.id, status: "skipped", message: "Already on S3" });
+        if (isOnObjectStorage(sourceUrl, r2)) {
+          results.push({ id: r.id, status: "skipped", message: "Already off Lovable Cloud storage" });
           continue;
         }
 
@@ -121,7 +122,7 @@ Deno.serve(async (req) => {
         const contentType = dl.headers.get("content-type") || "video/mp4";
         const contentLength = Number(dl.headers.get("content-length") || 0);
         if (!contentLength || Number.isNaN(contentLength)) {
-          throw new Error("Download did not include file size; cannot upload safely to S3");
+          throw new Error("Download did not include file size; cannot upload safely");
         }
 
         let uploadBody: BodyInit;
@@ -144,27 +145,11 @@ Deno.serve(async (req) => {
         const shortId = String(r.id).replace(/-/g, "").slice(0, 6);
         const objectKey = `videos/${titleBase}-${shortId}.${ext}`;
 
-        // Sign S3 upload
-        const signResp = await fetch(
-          `${API_URL}/api/v1/sign_storage_url?provider=aws_s3&mode=write`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${LOVABLE_API_KEY}`,
-              "X-Connection-Api-Key": AWS_S3_API_KEY,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ object_path: objectKey }),
-          }
-        );
-        if (!signResp.ok) {
-          throw new Error(`Sign failed [${signResp.status}]: ${await signResp.text()}`);
-        }
-        const signData = await signResp.json();
+        const signed = await signUpload(objectKey, { requireR2: true });
 
-        // Upload to S3 with a real Content-Length header
-        const upResp = await fetch(signData.url, {
-          method: signData.method ?? "PUT",
+        // Upload with a real Content-Length header
+        const upResp = await fetch(signed.url, {
+          method: signed.method,
           headers: {
             "Content-Type": contentType,
             "Content-Length": String(contentLength),
@@ -172,10 +157,10 @@ Deno.serve(async (req) => {
           body: uploadBody,
         });
         if (!upResp.ok) {
-          throw new Error(`S3 PUT failed [${upResp.status}]: ${await upResp.text()}`);
+          throw new Error(`Cloudflare upload failed [${upResp.status}]: ${await upResp.text()}`);
         }
 
-        const publicUrl = `https://miytube.s3.us-east-1.amazonaws.com/${objectKey}`;
+        const publicUrl = signed.publicUrl;
 
         // Update DB row
         const updates: Record<string, any> = { [urlCol]: publicUrl };
@@ -205,6 +190,12 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
+    if (error instanceof StorageNotConnectedError) {
+      return new Response(JSON.stringify({ error: error.message, code: "storage_not_connected" }), {
+        status: 409,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const msg = error instanceof Error ? error.message : "Unknown error";
     console.error("migrate-video-to-s3 error:", msg);
     return new Response(JSON.stringify({ error: msg }), {

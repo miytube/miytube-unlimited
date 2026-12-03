@@ -2,10 +2,9 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { generateImage, GatewayError } from "npm:@lovable.dev/ai-gateway";
 import { z } from "npm:zod@3";
+import { signUpload } from "../_shared/objectStorage.ts";
 import { PORTRAIT_MODEL, PORTRAIT_PRICE_COINS } from "../_shared/avatarPortrait.ts";
 
-const CONNECTOR_URL = "https://connector-gateway.lovable.dev";
-const S3_PUBLIC_BASE = "https://miytube.s3.us-east-1.amazonaws.com/";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -64,20 +63,11 @@ function buildPrompt(config: Record<string, string>, items: Item[], presentation
 }
 
 async function uploadToS3(bytes: Uint8Array, key: string): Promise<string> {
-  const sign = await fetch(`${CONNECTOR_URL}/api/v1/sign_storage_url?provider=aws_s3&mode=write`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY")}`,
-      "X-Connection-Api-Key": Deno.env.get("AWS_S3_API_KEY") ?? "",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ object_path: key }),
-  });
-  if (!sign.ok) throw new Error(`Storage sign failed [${sign.status}]`);
-  const signed = await sign.json();
-  const put = await fetch(signed.url, { method: signed.method ?? "PUT", headers: { "Content-Type": "image/webp" }, body: bytes });
+  // Cloudflare R2 once connected; AWS until then.
+  const signed = await signUpload(key);
+  const put = await fetch(signed.url, { method: signed.method, headers: { "Content-Type": "image/webp" }, body: bytes });
   if (!put.ok) throw new Error(`Storage upload failed [${put.status}]`);
-  return `${S3_PUBLIC_BASE}${key}`;
+  return signed.publicUrl;
 }
 
 Deno.serve(async (req) => {

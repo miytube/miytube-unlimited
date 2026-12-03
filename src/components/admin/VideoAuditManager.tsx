@@ -16,6 +16,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Search, Copy, ExternalLink, Database, Cloud, AlertTriangle, UploadCloud, Loader2, Tag } from 'lucide-react';
 import { StorageCostEstimate } from './StorageCostEstimate';
+import { detectStorageBackend, functionErrorMessage } from '@/lib/storageBackend';
 
 // Old S3 keys have the form videos/{id}/{timestamp}/{rand}/{filename} —
 // multiple "/" segments under videos/. New keys are videos/{title}-{6id}.{ext}.
@@ -55,13 +56,7 @@ const formatBytes = (bytes: number | null) => {
   return `${(mb / 1024).toFixed(2)} GB`;
 };
 
-const detectBackend = (cloudUrl: string | null): 'supabase' | 'aws_s3' | 'youtube' | 'other' | 'missing' => {
-  if (!cloudUrl) return 'missing';
-  if (cloudUrl.includes('supabase.co/storage')) return 'supabase';
-  if (cloudUrl.includes('amazonaws.com') || cloudUrl.includes('.s3.')) return 'aws_s3';
-  if (cloudUrl.includes('youtube.com') || cloudUrl.includes('youtu.be')) return 'youtube';
-  return 'other';
-};
+const detectBackend = detectStorageBackend;
 
 const extractStorageKey = (cloudUrl: string | null): string => {
   if (!cloudUrl) return '—';
@@ -170,7 +165,7 @@ export const VideoAuditManager = () => {
     const { data, error } = await supabase.functions.invoke('migrate-video-to-s3', {
       body: { videoIds: ids, table: 'uploaded_videos', deleteFromSupabase: deleteAfter },
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(await functionErrorMessage(error));
     return data as { results: Array<{ id: string; status: string; message?: string; newUrl?: string }> };
   };
 
@@ -181,7 +176,7 @@ export const VideoAuditManager = () => {
       const r = data?.results?.[0];
       if (!r) throw new Error('No response');
       if (r.status === 'migrated') {
-        toast({ title: 'Sent to AWS S3', description: r.newUrl?.slice(0, 80) });
+        toast({ title: 'Sent to Cloudflare', description: r.newUrl?.slice(0, 80) });
       } else {
         toast({
           title: r.status === 'skipped' ? 'Skipped' : 'Failed',
@@ -332,7 +327,7 @@ export const VideoAuditManager = () => {
         const { data, error } = await supabase.functions.invoke('migrate-thumbnail-to-s3', {
           body: { videoIds: chunk, table: 'uploaded_videos', deleteFromSupabase: deleteAfter },
         });
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(await functionErrorMessage(error));
         for (const r of (data?.results ?? []) as Array<{ status: string }>) {
           if (r.status === 'migrated') migrated++;
           else if (r.status === 'failed') failed++;
@@ -384,8 +379,8 @@ export const VideoAuditManager = () => {
           Video Storage Audit
         </CardTitle>
         <CardDescription>
-          New uploads default to Supabase (lower cost). Use the "Send to AWS S3" buttons below to migrate
-          specific videos to AWS S3 on demand.
+          Use the "Send to Cloudflare" buttons below to move videos still stored on Lovable Cloud over to
+          Cloudflare. Nothing is sent to AWS from here any more.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -469,14 +464,14 @@ export const VideoAuditManager = () => {
               variant="outline"
               onClick={handleMigrateThumbnailsBulk}
               disabled={bulkThumbs}
-              title="Migrate all Supabase-hosted thumbnails on this page to S3"
+              title="Move all Lovable Cloud-hosted thumbnails on this page to Cloudflare"
             >
               {bulkThumbs ? (
                 <Loader2 className="h-4 w-4 mr-1 animate-spin" />
               ) : (
                 <UploadCloud className="h-4 w-4 mr-1" />
               )}
-              Migrate thumbnails to S3
+              Move thumbnails to Cloudflare
             </Button>
             <Button
               size="sm"
@@ -488,7 +483,7 @@ export const VideoAuditManager = () => {
               ) : (
                 <UploadCloud className="h-4 w-4 mr-1" />
               )}
-              Send selected to AWS S3
+              Send selected to Cloudflare
             </Button>
           </div>
         </div>
@@ -554,6 +549,11 @@ export const VideoAuditManager = () => {
                             <Cloud className="h-3 w-3" /> AWS S3
                           </Badge>
                         )}
+                        {backend === 'cloudflare' && (
+                          <Badge className="gap-1 bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20">
+                            <Cloud className="h-3 w-3" /> Cloudflare
+                          </Badge>
+                        )}
                         {backend === 'youtube' && <Badge variant="outline">YouTube</Badge>}
                         {backend === 'other' && <Badge variant="outline">Other</Badge>}
                         {backend === 'missing' && (
@@ -574,7 +574,7 @@ export const VideoAuditManager = () => {
                               variant="outline"
                               onClick={() => handleMigrateOne(v.id)}
                               disabled={isMigrating}
-                              title="Send this video to AWS S3"
+                              title="Send this video to Cloudflare"
                             >
                               {isMigrating ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />

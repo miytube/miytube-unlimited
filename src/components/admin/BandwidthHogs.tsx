@@ -1,3 +1,4 @@
+import { assertMoved, functionErrorMessage, isOnCloudflare, isOnObjectStorage, type MoveResult } from '@/lib/storageBackend';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -16,10 +17,7 @@ type Row = {
   is_cloud_stored: boolean | null;
 };
 
-const isOnS3 = (r: Row) => {
-  const url = r.cloud_url || r.video_url || '';
-  return /amazonaws\.com|s3[.-]/i.test(url);
-};
+const isOnS3 = (r: Row) => isOnObjectStorage(r.cloud_url || r.video_url);
 
 const isOnSupabase = (r: Row) => {
   const url = r.video_url || '';
@@ -78,8 +76,9 @@ export const BandwidthHogs = () => {
       const { data, error } = await supabase.functions.invoke('migrate-video-to-s3', {
         body: { videoIds: [id], table: 'uploaded_videos', deleteFromSupabase: true },
       });
-      if (error) throw error;
-      toast({ title: 'Migration started', description: 'Video moved to S3.' });
+      if (error) throw new Error(await functionErrorMessage(error));
+      assertMoved((data?.results as MoveResult[] | undefined)?.[0]);
+      toast({ title: 'Moved to Cloudflare', description: 'Video moved to Cloudflare.' });
       await load();
     } catch (e: any) {
       toast({
@@ -107,7 +106,7 @@ export const BandwidthHogs = () => {
         </CardTitle>
         <p className="text-sm text-muted-foreground">
           Videos ranked by estimated monthly egress (file size × views). Migrate the biggest ones
-          on Supabase to S3 to reduce Lovable Cloud balance usage.
+          on Lovable Cloud to Cloudflare to reduce Lovable Cloud balance usage.
         </p>
         {!loading && (
           <div className="text-sm mt-2">
@@ -153,7 +152,7 @@ export const BandwidthHogs = () => {
                       <td className="py-2 pr-2">
                         {onS3 ? (
                           <Badge variant="secondary" className="gap-1">
-                            <Cloud className="h-3 w-3" /> S3
+                            <Cloud className="h-3 w-3" /> {isOnCloudflare(r.cloud_url || r.video_url) ? 'Cloudflare' : 'AWS'}
                           </Badge>
                         ) : onSb ? (
                           <Badge variant="destructive" className="gap-1">
@@ -175,7 +174,7 @@ export const BandwidthHogs = () => {
                               <Loader2 className="h-3 w-3 animate-spin" />
                             ) : (
                               <>
-                                Move to S3 <ArrowRight className="h-3 w-3 ml-1" />
+                                Move to Cloudflare <ArrowRight className="h-3 w-3 ml-1" />
                               </>
                             )}
                           </Button>

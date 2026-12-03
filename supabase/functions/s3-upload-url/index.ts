@@ -1,7 +1,7 @@
 import { corsHeaders } from "https://esm.sh/@supabase/supabase-js@2.95.0/cors";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 
-const API_URL = "https://connector-gateway.lovable.dev";
+import { signUpload } from "../_shared/objectStorage.ts";
 
 const sanitizeObjectFileName = (fileName: string): string => {
   const trimmed = fileName.trim().replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -16,13 +16,8 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    const AWS_S3_API_KEY = Deno.env.get("AWS_S3_API_KEY");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
     const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
-
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
-    if (!AWS_S3_API_KEY) throw new Error("AWS_S3_API_KEY not configured");
 
     // Require authenticated user
     const authHeader = req.headers.get("Authorization");
@@ -65,39 +60,20 @@ Deno.serve(async (req) => {
     const ext = extMatch ? extMatch[1].toLowerCase() : kind === "thumbnail" ? "jpg" : "mp4";
     const base = safeName.replace(/\.[a-zA-Z0-9]{2,5}$/, "") || "upload";
     const shortId = crypto.randomUUID().replace(/-/g, "").slice(0, 6);
-    // Title-based key (easy to find in S3), short suffix prevents collisions
+    // Title-based key (easy to find in the bucket), short suffix prevents collisions
     const objectKey = `${folder}/${base}-${shortId}.${ext}`;
 
-    const signResp = await fetch(
-      `${API_URL}/api/v1/sign_storage_url?provider=aws_s3&mode=write`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "X-Connection-Api-Key": AWS_S3_API_KEY,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ object_path: objectKey }),
-      }
-    );
-
-    if (!signResp.ok) {
-      const errText = await signResp.text();
-      throw new Error(`Sign error [${signResp.status}]: ${errText}`);
-    }
-
-    const signData = await signResp.json();
-
-    // Public URL pattern for the bucket (path-style works in us-east-1)
-    const publicUrl = `https://miytube.s3.us-east-1.amazonaws.com/${objectKey}`;
+    // Cloudflare R2 once connected; AWS until then so uploads never stop.
+    const signed = await signUpload(objectKey);
 
     return new Response(
       JSON.stringify({
-        upload_url: signData.url,
-        method: signData.method ?? "PUT",
-        expires_in: signData.expires_in ?? 900,
+        upload_url: signed.url,
+        method: signed.method,
+        expires_in: signed.expiresIn,
         object_key: objectKey,
-        public_url: publicUrl,
+        public_url: signed.publicUrl,
+        storage: signed.target,
         content_type: contentType ?? "application/octet-stream",
       }),
       {

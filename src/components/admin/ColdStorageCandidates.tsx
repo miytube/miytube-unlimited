@@ -1,3 +1,4 @@
+import { assertMoved, functionErrorMessage, isOnCloudflare, isOnObjectStorage, type MoveResult } from '@/lib/storageBackend';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -16,10 +17,7 @@ type Row = {
   created_at: string | null;
 };
 
-const isOnS3 = (r: Row) => {
-  const url = r.cloud_url || r.video_url || '';
-  return /amazonaws\.com|s3[.-]/i.test(url);
-};
+const isOnS3 = (r: Row) => isOnObjectStorage(r.cloud_url || r.video_url);
 const isOnSupabase = (r: Row) => (r.video_url || '').includes('/storage/v1/object/public/videos/');
 
 const fmtBytes = (b: number | null) => {
@@ -79,11 +77,12 @@ export const ColdStorageCandidates = () => {
   const migrate = async (id: string) => {
     setMigrating(id);
     try {
-      const { error } = await supabase.functions.invoke('migrate-video-to-s3', {
+      const { data, error } = await supabase.functions.invoke('migrate-video-to-s3', {
         body: { videoIds: [id], table: 'uploaded_videos', deleteFromSupabase: true },
       });
-      if (error) throw error;
-      toast({ title: 'Moved to S3', description: 'Video archived to AWS S3.' });
+      if (error) throw new Error(await functionErrorMessage(error));
+      assertMoved((data?.results as MoveResult[] | undefined)?.[0]);
+      toast({ title: 'Moved to Cloudflare', description: 'Video archived to Cloudflare.' });
       setRows((rs) => rs.filter((r) => r.id !== id));
     } catch (e: any) {
       toast({ title: 'Migration failed', description: e?.message ?? String(e), variant: 'destructive' });
@@ -100,10 +99,11 @@ export const ColdStorageCandidates = () => {
     let fail = 0;
     for (const id of targets) {
       try {
-        const { error } = await supabase.functions.invoke('migrate-video-to-s3', {
+        const { data, error } = await supabase.functions.invoke('migrate-video-to-s3', {
           body: { videoIds: [id], table: 'uploaded_videos', deleteFromSupabase: true },
         });
         if (error) throw error;
+        assertMoved((data?.results as MoveResult[] | undefined)?.[0]);
         ok++;
         setRows((rs) => rs.filter((r) => r.id !== id));
       } catch {
@@ -136,13 +136,13 @@ export const ColdStorageCandidates = () => {
               {bulkMigrating ? (
                 <><Loader2 className="h-3 w-3 animate-spin mr-1" /> Migrating…</>
               ) : (
-                <>Move all {supabaseCount} to S3 <ArrowRight className="h-3 w-3 ml-1" /></>
+                <>Move all {supabaseCount} to Cloudflare <ArrowRight className="h-3 w-3 ml-1" /></>
               )}
             </Button>
           </div>
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Least-watched videos — safe candidates for archiving to AWS S3 to free Lovable Cloud storage.
+          Least-watched videos — safe candidates for archiving to Cloudflare to free Lovable Cloud storage.
         </p>
 
         <div className="flex flex-wrap gap-4 mt-3 text-sm">
@@ -217,7 +217,7 @@ export const ColdStorageCandidates = () => {
                       <td className="py-2 pr-2">
                         {onS3 ? (
                           <Badge variant="secondary" className="gap-1">
-                            <Cloud className="h-3 w-3" /> S3
+                            <Cloud className="h-3 w-3" /> {isOnCloudflare(r.cloud_url || r.video_url) ? 'Cloudflare' : 'AWS'}
                           </Badge>
                         ) : onSb ? (
                           <Badge variant="destructive" className="gap-1">
@@ -238,7 +238,7 @@ export const ColdStorageCandidates = () => {
                             {migrating === r.id ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
                             ) : (
-                              <>Move to S3 <ArrowRight className="h-3 w-3 ml-1" /></>
+                              <>Move to Cloudflare <ArrowRight className="h-3 w-3 ml-1" /></>
                             )}
                           </Button>
                         )}
