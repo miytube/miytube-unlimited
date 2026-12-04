@@ -1,3 +1,7 @@
+## Production media domain
+- [ ] Switch existing development-address video links to media.miytube.com and verify watch-page playback; leave AWS untouched.
+- [ ] Update new-upload public address — requires saving R2_PUBLIC_BASE_URL in the secure form.
+
 ## Live gaming table activity
 - [x] Show real live visitors and explicit waiting-to-play choices on all seven tables and lobby tiles; no simulated spectators or multiplayer seat allocation. Frontend awaits publishing.
 - [x] Verify signed-in table, real cross-browser joining/leaving, duplicate tabs, waiting on/off, reconnect, cleanup outside gaming, and 320/390/768/1803px layouts; 70 regression tests passed with no uncaught browser errors.

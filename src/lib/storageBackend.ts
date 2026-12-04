@@ -6,7 +6,7 @@ export type StorageBackend = "supabase" | "aws_s3" | "cloudflare" | "youtube" | 
  * Public hostnames that serve the Cloudflare R2 bucket. Keep in step with the
  * R2_PUBLIC_BASE_URL secret the backend functions use.
  */
-export const CLOUDFLARE_MEDIA_HOSTS: string[] = [];
+export const CLOUDFLARE_MEDIA_HOSTS: string[] = ["media.miytube.com"];
 
 const hostOf = (url: string) => {
   try {

@@ -68,4 +68,9 @@ describe("stored videos go to Cloudflare, not AWS", () => {
     assert.equal(detectStorageBackend("https://pub-123.r2.dev/videos/a.mp4"), "cloudflare");
     assert.equal(detectStorageBackend(null), "missing");
   });
+
+  it("recognizes the production media domain without accepting look-alike hosts", () => {
+    assert.equal(detectStorageBackend("https://media.miytube.com/videos/a.mp4"), "cloudflare");
+    assert.equal(detectStorageBackend("https://media.miytube.com.example.org/videos/a.mp4"), "other");
+  });
 });
