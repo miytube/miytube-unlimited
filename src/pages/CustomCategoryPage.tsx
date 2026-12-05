@@ -10,6 +10,7 @@ import { LegendsShelves, LegendTimelineBanner } from '@/components/legends/Legen
 import { groupVideosByLegend, isLegendsVideo, resolveVideoLegend } from '@/utils/legendsGrouping';
 import { LEGENDS_SUBCATEGORY_SLUG, getLegendBySlug, type SportsLegend } from '@/data/sportsBeginEndLegends';
 import { LegendPageSEO } from '@/components/seo/LegendPageSEO';
+import { canonicalHowToCategory } from '@/utils/howToCategory';
 
 type Mode = 'category' | 'subcategory' | 'watch';
 
@@ -74,6 +75,15 @@ const CustomCategoryPage: React.FC<Props> = ({ mode }) => {
         </div>
       </Layout>
     );
+  }
+
+  const canonicalCategorySlug = canonicalHowToCategory(params.categorySlug || '');
+  if (canonicalCategorySlug !== params.categorySlug) {
+    const suffix = [params.subSlug, params.watchSlug].filter(Boolean).join('/');
+    return <Navigate to={suffix ? `/c/${canonicalCategorySlug}/${suffix}` : '/how-to-style'} replace />;
+  }
+  if (mode === 'category' && params.categorySlug === 'how-to-style') {
+    return <Navigate to="/how-to-style" replace />;
   }
 
   if (!category) return <Navigate to="/" replace />;

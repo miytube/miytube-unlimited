@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { QUALITY_LABELS, type VideoQuality } from '@/utils/videoTranscoder';
+import { canonicalHowToCategory } from '@/utils/howToCategory';
 
 interface Category {
   id: string;
@@ -123,11 +124,12 @@ export const VideoMetadataForm: React.FC<VideoMetadataFormProps> = ({
   const allCategories = useMemo(() => {
     const merged = new Map<string, Category>();
     [...categories, ...knownParentCategories, ...savedCustomCategories, ...customCategories].forEach((cat) => {
-      const key = normKey(cat.name) || normKey(cat.id);
+      const isHowTo = canonicalHowToCategory(cat.id) === 'how-to-style' || canonicalHowToCategory(cat.name) === 'how-to-style';
+      const key = isHowTo ? 'how-to-style' : normKey(cat.name) || normKey(cat.id);
       const existing = merged.get(key);
       merged.set(key, {
-        id: existing?.id || cat.id,
-        name: existing?.name || cat.name,
+        id: isHowTo ? 'how-to-style' : existing?.id || cat.id,
+        name: isHowTo ? 'How To' : existing?.name || cat.name,
         subcategories: [...(existing?.subcategories || []), ...(cat.subcategories || [])],
       });
     });
@@ -138,7 +140,7 @@ export const VideoMetadataForm: React.FC<VideoMetadataFormProps> = ({
   // list always fills in even when the stored value is a slug or a typed name.
   const selectedCategoryObj = useMemo(() => {
     if (!selectedCategory) return undefined;
-    const key = normKey(selectedCategory);
+    const key = normKey(canonicalHowToCategory(selectedCategory));
     return (
       allCategories.find((cat) => cat.id === selectedCategory) ||
       allCategories.find((cat) => normKey(cat.id) === key || normKey(cat.name) === key)

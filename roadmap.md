@@ -1,3 +1,6 @@
+## How To cleanup
+- [x] Merged duplicate How To parents into one with six child pages; preserved videos, verified the Home Building shelf (22 videos) and legacy-link redirect, and passed ten regression tests. Frontend awaits publishing.
+
 ## Production media domain
 - [x] Switched 13,199 existing video records to media.miytube.com; no development video links remain in the two video tables, real watch-page playback verified, AWS untouched.
 - [x] Updated new-upload public address; authenticated signing returns media.miytube.com, and seven storage regression tests pass.

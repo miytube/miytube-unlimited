@@ -16,6 +16,7 @@ interface GenericCategoryPageProps {
   filterCategory?: string;
   filterSubcategory?: string;
   legacyFilterSubcategories?: string[];
+  children?: React.ReactNode;
 }
 
 const GenericCategoryPage: React.FC<GenericCategoryPageProps> = ({
@@ -25,6 +26,7 @@ const GenericCategoryPage: React.FC<GenericCategoryPageProps> = ({
   filterCategory,
   filterSubcategory,
   legacyFilterSubcategories = [],
+  children,
 }) => {
   const { getVideosByCategory } = useUploadedVideos();
   // Make the page heading name the video subject, e.g. "Military" -> "Military Videos"
@@ -78,6 +80,7 @@ const GenericCategoryPage: React.FC<GenericCategoryPageProps> = ({
           </div>
         </div>
         
+        {children}
         {categoryVideos.length > 0 ? (
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
