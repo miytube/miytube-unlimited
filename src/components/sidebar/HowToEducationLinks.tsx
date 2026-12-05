@@ -11,6 +11,10 @@ export const HowToEducationLinks: React.FC = () => {
       label: 'How To', 
       path: '/how-to-style',
       subItems: [
+        { id: 'howto-diy', label: 'DIY Projects', path: '/how-to-style/diy' },
+        { id: 'howto-fashion', label: 'Fashion Tips', path: '/how-to-style/fashion' },
+        { id: 'howto-beauty', label: 'Beauty & Makeup', path: '/how-to-style/beauty' },
+        { id: 'howto-home', label: 'Home Improvement', path: '/how-to-style/home' },
         { id: 'howto-building', label: 'Building & Garages', path: '/how-to/building' },
         { id: 'howto-clean-carpet', label: 'Clean Carpet & Windows', path: '/how-to/clean-carpet' },
         { id: 'howto-clean-bathroom', label: 'Clean Shower & Sink', path: '/how-to/clean-bathroom' },

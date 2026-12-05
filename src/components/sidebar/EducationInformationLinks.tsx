@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Calculator, GraduationCap, Scissors, Microscope, BookOpen } from 'lucide-react';
+import { Calculator, GraduationCap, Microscope, BookOpen } from 'lucide-react';
 import { SidebarCategoryLinks } from './SidebarCategoryLinks';
 
 export const EducationInformationLinks: React.FC = () => {
@@ -43,19 +43,6 @@ export const EducationInformationLinks: React.FC = () => {
       icon: Calculator,
       label: 'Mathematics',
       path: '/mathematics',
-    },
-    { 
-      id: 'how-to-style', 
-      icon: Scissors, 
-      label: 'How-to & Style', 
-      path: '/how-to-style',
-      subItems: [
-        { id: 'howto-diy', label: 'DIY Projects', path: '/how-to-style/diy' },
-        { id: 'howto-fashion', label: 'Fashion Tips', path: '/how-to-style/fashion' },
-        { id: 'howto-beauty', label: 'Beauty & Makeup', path: '/how-to-style/beauty' },
-        { id: 'howto-home', label: 'Home Improvement', path: '/how-to-style/home' },
-        { id: 'howto-hacks', label: 'Invent Hacks', path: '/how-to-style/invent-hacks' }
-      ]
     },
     { 
       id: 'science-tech', 
