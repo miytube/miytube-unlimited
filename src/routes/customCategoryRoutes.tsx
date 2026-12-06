@@ -3,6 +3,8 @@ import CustomCategoryPage from '@/pages/CustomCategoryPage';
 import GenericSubcategoryPage from '@/pages/categories/GenericSubcategoryPage';
 
 export const customCategoryRoutes = [
+  <Route key="cc-retired-college-championship" path="/sports/college/regular-season-college-football-championship-game" element={<Navigate to="/sports/college/college-football-regular-season-conferences-championship-gam" replace />} />,
+  <Route key="cc-retired-college-championship-custom" path="/c/college-sports/regular-season-college-football-championship-game" element={<Navigate to="/sports/college/college-football-regular-season-conferences-championship-gam" replace />} />,
   <Route key="cc-travel-events-cities" path="/c/travel-events/cities" element={<Navigate to="/travel-events/cities-towns" replace />} />,
   <Route key="cc-travel-events-cities-towns" path="/c/travel-events/cities-towns" element={<Navigate to="/travel-events/cities-towns" replace />} />,
   <Route key="cc-travel-events-travel-cities" path="/c/travel-events/travel-cities" element={<Navigate to="/travel-events/cities-towns" replace />} />,

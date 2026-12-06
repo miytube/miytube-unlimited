@@ -1,3 +1,6 @@
+## Retired college championship watchpage
+- [x] Redirected both old addresses to the active Conferences Championship watchpage; route test passed and both browser visits showed the 16 real videos. Uploads untouched; frontend awaits publishing.
+
 ## Fails category
 - [x] Aligned Fails upload choices, independent breadcrumbs and category-scoped matching; 14 tests passed, signed-in upload selection and all three real pages checked. Existing videos untouched; frontend awaits publishing.
 
