@@ -1,3 +1,6 @@
+## Fails category
+- [x] Aligned Fails upload choices, independent breadcrumbs and category-scoped matching; 14 tests passed, signed-in upload selection and all three real pages checked. Existing videos untouched; frontend awaits publishing.
+
 ## How To cleanup
 - [x] Merged duplicate How To parents into one with six child pages; preserved videos, verified the Home Building shelf (22 videos) and legacy-link redirect, and passed ten regression tests. Frontend awaits publishing.
 

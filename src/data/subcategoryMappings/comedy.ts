@@ -152,7 +152,7 @@ export const comedySubcategories: SubcategoryMapping = {
     title: 'Fails',
     description: 'Epic fails and funny mistakes',
     icon: Smile,
-    parent: { route: '/comedy', name: 'Comedy' }
+    parent: { route: '/', name: 'MiyTube' }
   },
   '/fails/expensive': {
     title: 'Expensive Fails & Crashes',

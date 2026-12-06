@@ -140,7 +140,7 @@ const resolveUniqueSubcategoryAlias = (value?: string): KnownSubcategoryAssignme
 
 // Reserved top-level categories whose slug must NEVER be re-mapped to a
 // nested subcategory (e.g. 'shorts' is its own /shorts feed, NOT /funny/shorts).
-const RESERVED_TOP_LEVEL_CATEGORIES = new Set(['shorts']);
+const RESERVED_TOP_LEVEL_CATEGORIES = new Set(['shorts', 'fails']);
 
 const CAR_REPAIR_TEXT = /\b(wrecked|rebuild|rebuilt|repair|repairs|mechanic|engine|transmission|flood\s+damaged?|damage[d]?|salvage|restoration|restore)\b/i;
 
@@ -314,6 +314,9 @@ export const getKnownSubcategoryOptionsForParent = (category?: string): { id: st
   if (parentRoutes.size === 0) return [];
 
   const options = new Map<string, { id: string; name: string }>();
+  if (normalizedParent === 'fails') {
+    options.set('fails', { id: 'fails', name: 'Fails / Epic Fails' });
+  }
   if (normalizedParent === 'music') {
     options.set(MUSIC_LEGENDS_CATEGORY_SLUG, { id: MUSIC_LEGENDS_CATEGORY_SLUG, name: MUSIC_LEGENDS_NAME });
   }

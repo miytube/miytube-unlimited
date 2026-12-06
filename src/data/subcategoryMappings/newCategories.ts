@@ -2877,7 +2877,7 @@ export const newCategorySubcategories: SubcategoryMapping = {
     title: 'Fails',
     description: 'Fail compilations',
     icon: Zap,
-    parent: { route: '/comedy', name: 'Comedy' }
+    parent: { route: '/', name: 'MiyTube' }
   },
   '/crazy': {
     title: 'Crazy & Amazing',

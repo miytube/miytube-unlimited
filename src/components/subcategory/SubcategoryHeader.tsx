@@ -26,10 +26,14 @@ const SubcategoryHeader: React.FC<SubcategoryHeaderProps> = ({
           MiyTube
         </Link>
         <ChevronRight size={14} />
-        <Link to={parentRoute} className="hover:text-primary">
-          {parentName}
-        </Link>
-        <ChevronRight size={14} />
+        {parentRoute !== '/' && (
+          <>
+            <Link to={parentRoute} className="hover:text-primary">
+              {parentName}
+            </Link>
+            <ChevronRight size={14} />
+          </>
+        )}
         <span className="text-foreground">{pageTitle}</span>
       </div>
       

@@ -239,6 +239,22 @@ export const filterVideosBySubcategory = (
   const titleLower = pageTitle.toLowerCase().trim();
   const keyLower = mappingKey.toLowerCase().trim();
 
+  // Fails is independent: accept explicit assignments, never generic tags.
+  const failsKey = keyLower.replace(/^\/+/, '').replace(/\//g, '-');
+  if (['fails', 'fails-expensive', 'fails-people'].includes(failsKey)) {
+    const child = failsKey === 'fails' ? undefined : failsKey.slice('fails-'.length);
+    return videos.filter((video) => {
+      const category = normalizeCategoryValue(video.category);
+      const subcategory = normalizeCategoryValue(video.subcategory);
+      const assignedToFails = category === 'fails' ||
+        category === 'fails-expensive' || category === 'fails-people' ||
+        (category === 'comedy' && subcategory === 'fails');
+      if (!assignedToFails) return false;
+      return !child || category === failsKey ||
+        subcategory === child || subcategory === failsKey;
+    });
+  }
+
   // Debate has an explicit category boundary: tags and approximate words must
   // never pull sports or unrelated news into its new watchpage.
   if (keyLower === 'debate' || keyLower === `debate/${debateWatchSlug}`) {
