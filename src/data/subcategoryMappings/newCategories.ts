@@ -1233,6 +1233,12 @@ export const newCategorySubcategories: SubcategoryMapping = {
     icon: Trophy,
     parent: { route: '/sports/wnba', name: 'WNBA Basketball' }
   },
+  '/sports/college/college-football-regular-season-conferences-championship-gam': {
+    title: 'College Football Regular Season Conferences Championship Game',
+    description: 'College football regular season conferences championship game videos',
+    icon: Medal,
+    parent: { route: '/sports/college', name: 'College Sports' }
+  },
   '/sports/college/football': {
     title: 'College Football',
     description: 'NCAA football',
