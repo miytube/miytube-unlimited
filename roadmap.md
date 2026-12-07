@@ -1,4 +1,5 @@
 ## I Be Thinking / The Room
+- [x] Added a clear introduction, three-step guide and three clickable starter statements; desktop/phone starter and custom-statement handoffs verified for Agree/Disagree, three regression tests passed. Frontend awaits publishing.
 - [x] Added /i-be-thinking statement creation, shareable links, Agree/Disagree and The Room handoff; reactions are session choices, not public vote totals.
 - [x] Verified both real Maya openings and follow-up replies, original statement/viewpoint, return link, phone layout, ordinary Room entry and three handoff tests. Frontend awaits publishing.
 - [ ] Connect ibethinking.com — starting fresh confirmed; separate hosting/domain connection requires owner setup. No DNS changed.
