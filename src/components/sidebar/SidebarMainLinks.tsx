@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Compass, Film, Upload, UserCircle, TrendingUp, Clock, Armchair, Sparkles, Store, Spade } from 'lucide-react';
+import { Home, Compass, Film, Upload, UserCircle, TrendingUp, Clock, Armchair, Sparkles, Store, Spade, MessageSquare } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface SidebarMainLinksProps {
@@ -17,6 +17,7 @@ export const SidebarMainLinks: React.FC<SidebarMainLinksProps> = ({ className, c
     { id: 'trending', icon: TrendingUp, label: 'Trending', path: '/trending' },
     { id: 'shorts', icon: Film, label: 'Shorts', path: '/shorts' },
     { id: 'the-room', icon: Armchair, label: 'The Room', path: '/the-room' },
+    { id: 'i-be-thinking', icon: MessageSquare, label: 'I Be Thinking', path: '/i-be-thinking' },
     { id: 'avatar', icon: Sparkles, label: 'Avatar Studio', path: '/avatar' },
     { id: 'shop', icon: Store, label: 'MiyTube Mall', path: '/shop' },
     { id: 'game-room', icon: Spade, label: 'Gaming Room', path: '/game-room' },
