@@ -1,11 +1,9 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { TagInput } from './TagInput';
 import { CategoryCombobox } from './CategoryCombobox';
-import { getSubcategoryOptionsForCategory } from '@/utils/subcategoryOptions';
-import { getKnownParentCategoryOptions } from '@/utils/categoryAssignment';
 import { useAIAutoTag } from '@/hooks/useAIAutoTag';
-import { useCustomCategories } from '@/hooks/useCustomCategories';
+import { useVideoCategoryChoices } from '@/hooks/useVideoCategoryChoices';
 import { Button } from '@/components/ui/button';
 import { Sparkles, Loader2 } from 'lucide-react';
 import {
@@ -16,7 +14,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { QUALITY_LABELS, type VideoQuality } from '@/utils/videoTranscoder';
-import { canonicalHowToCategory } from '@/utils/howToCategory';
 
 interface Category {
   id: string;
@@ -65,7 +62,6 @@ export const VideoMetadataForm: React.FC<VideoMetadataFormProps> = ({
 }) => {
   const [customCategories, setCustomCategories] = useState<Category[]>([]);
   const [customSubcategories, setCustomSubcategories] = useState<Array<{id: string, name: string}>>([]);
-  const { tree: savedCustomCategoryTree } = useCustomCategories();
   const { analyzeContent, isAnalyzing } = useAIAutoTag();
 
   const handleAIAutoTag = async () => {
@@ -91,128 +87,13 @@ export const VideoMetadataForm: React.FC<VideoMetadataFormProps> = ({
     if (defaultCategory && !selectedCategory) setSelectedCategory(defaultCategory);
   }, [defaultTitle, defaultDescription, defaultCategory, videoTitle, videoDescription, selectedCategory]);
 
-  const savedCustomCategories = useMemo<Category[]>(() => {
-    return savedCustomCategoryTree.map((cat) => ({
-      id: cat.slug,
-      name: cat.name,
-      subcategories: cat.subcategories.flatMap((sub) => {
-        const watchPages = sub.watch_pages.map((watch) => ({ id: watch.slug, name: watch.name }));
-        return [{ id: sub.slug, name: sub.name }, ...watchPages];
-      }),
-    }));
-  }, [savedCustomCategoryTree]);
-
-  // Always include every known parent category (e.g. "Pets & Animals") so the
-  // combobox's fuzzy/typo matcher has a complete list to compare against.
-  // Without this, hardcoded category props can miss canonical categories and
-  // typos like "pets & aniamls" get accepted as new custom categories.
-  const knownParentCategories = useMemo<Category[]>(
-    () => getKnownParentCategoryOptions().map((c) => ({ id: c.id, name: c.name, subcategories: [] })),
-    []
-  );
-
-  // Normalize ids/names so "MMA & Fighting", "mma-and-fighting" and
-  // "mma & fighting" all resolve to the same category bucket.
-  const normKey = (value: string) =>
-    (value || '')
-      .toLowerCase()
-      .replace(/&/g, ' and ')
-      .replace(/[^a-z0-9]+/g, ' ')
-      .trim();
-
-  // Combine built-in, known canonical, saved custom, and newly typed categories
-  const allCategories = useMemo(() => {
-    const merged = new Map<string, Category>();
-    [...categories, ...knownParentCategories, ...savedCustomCategories, ...customCategories].forEach((cat) => {
-      const isHowTo = canonicalHowToCategory(cat.id) === 'how-to-style' || canonicalHowToCategory(cat.name) === 'how-to-style';
-      const key = isHowTo ? 'how-to-style' : normKey(cat.name) || normKey(cat.id);
-      const existing = merged.get(key);
-      merged.set(key, {
-        id: isHowTo ? 'how-to-style' : existing?.id || cat.id,
-        name: isHowTo ? 'How To' : existing?.name || cat.name,
-        subcategories: [...(existing?.subcategories || []), ...(cat.subcategories || [])],
-      });
-    });
-    return Array.from(merged.values());
-  }, [categories, knownParentCategories, savedCustomCategories, customCategories]);
-
-  // Match the selected category by id OR name (normalized), so the subcategory
-  // list always fills in even when the stored value is a slug or a typed name.
-  const selectedCategoryObj = useMemo(() => {
-    if (!selectedCategory) return undefined;
-    const key = normKey(canonicalHowToCategory(selectedCategory));
-    return (
-      allCategories.find((cat) => cat.id === selectedCategory) ||
-      allCategories.find((cat) => normKey(cat.id) === key || normKey(cat.name) === key)
-    );
-  }, [allCategories, selectedCategory]);
-
-  const builtInSubcategories = selectedCategoryObj?.subcategories || [];
-
-  // If the typed category is actually a saved subcategory (e.g. "NFL" under
-  // Sports), offer its watch pages instead of an empty list.
-  const nestedCustomSubcategories = useMemo<Array<{ id: string; name: string }>>(() => {
-    if (!selectedCategory) return [];
-    const key = normKey(selectedCategory);
-    const results: Array<{ id: string; name: string }> = [];
-    savedCustomCategoryTree.forEach((cat) => {
-      cat.subcategories.forEach((sub) => {
-        if (normKey(sub.slug) === key || normKey(sub.name) === key) {
-          sub.watch_pages.forEach((w) => results.push({ id: w.slug, name: w.name }));
-        }
-      });
-    });
-    return results;
-  }, [savedCustomCategoryTree, selectedCategory]);
-
-  // Saved subcategories/watch pages from ANY admin category matching the
-  // selection by slug OR name, so differently named parents that share a slug
-  // (e.g. "How To" vs "How-to & Style", both how-to-style) are never dropped.
-  const savedSubcategoriesForSelection = useMemo<Array<{ id: string; name: string }>>(() => {
-    if (!selectedCategory) return [];
-    const keys = new Set(
-      [selectedCategory, selectedCategoryObj?.id, selectedCategoryObj?.name]
-        .filter(Boolean)
-        .map((v) => normKey(v as string))
-    );
-    const results: Array<{ id: string; name: string }> = [];
-    savedCustomCategoryTree.forEach((cat) => {
-      if (!keys.has(normKey(cat.slug)) && !keys.has(normKey(cat.name))) return;
-      cat.subcategories.forEach((sub) => {
-        results.push({ id: sub.slug, name: sub.name });
-        sub.watch_pages.forEach((w) => results.push({ id: w.slug, name: w.name }));
-      });
-    });
-    return results;
-  }, [savedCustomCategoryTree, selectedCategory, selectedCategoryObj]);
-
-  // Get predefined subcategories from our comprehensive list
-  const predefinedSubcategories = useMemo(() => {
-    if (!selectedCategory) return [];
-    return [
-      ...getSubcategoryOptionsForCategory(selectedCategory),
-      ...(selectedCategoryObj ? getSubcategoryOptionsForCategory(selectedCategoryObj.id) : []),
-    ];
-  }, [selectedCategory, selectedCategoryObj]);
-
-  // Merge all subcategory sources: built-in, predefined, and custom
-  const allSubcategories = useMemo(() => {
-    const merged = new Map<string, { id: string; name: string }>();
-
-    const add = (sub: { id: string; name: string }) => {
-      const key = normKey(sub.name) || normKey(sub.id);
-      if (!key || merged.has(key)) return;
-      merged.set(key, sub);
-    };
-
-    builtInSubcategories.forEach(add);
-    savedSubcategoriesForSelection.forEach(add);
-    predefinedSubcategories.forEach(add);
-    nestedCustomSubcategories.forEach(add);
-    customSubcategories.forEach(add);
-
-    return Array.from(merged.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }, [builtInSubcategories, savedSubcategoriesForSelection, predefinedSubcategories, nestedCustomSubcategories, customSubcategories]);
+  // Same lists as Edit Video: both forms read the shared category choices.
+  const { categories: allCategories, subcategories: allSubcategories } = useVideoCategoryChoices({
+    selectedCategory,
+    formCategories: categories,
+    typedCategories: customCategories,
+    typedSubcategories: customSubcategories,
+  });
 
   const handleAddCustomCategory = (customName: string) => {
     const newCategory: Category = {

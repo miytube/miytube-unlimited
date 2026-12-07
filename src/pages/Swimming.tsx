@@ -9,22 +9,20 @@ import { filterVideosByCategory } from "@/utils/videoFiltering";
 import { VideoCard } from "@/components/VideoCard";
 import { VideoGridSkeleton } from "@/components/skeletons";
 import { Pagination, PageInfo } from "@/components/Pagination";
-import { sortByName } from '@/lib/sortByName';
-
-const subcategories = [
-  { id: 'diving', name: 'Diving', path: '/swim/diving', description: 'Diving competitions and techniques' },
-  { id: 'plunge', name: 'Plunge', path: '/swim/plunge', description: 'Plunge diving and water entry videos' },
-  { id: 'plummet', name: 'Plummet', path: '/swim/plummet', description: 'High diving and extreme water jumps' },
-  { id: 'jump', name: 'Jump', path: '/swim/jump', description: 'Water jumping and cliff diving videos' },
-  { id: 'freestyle', name: 'Freestyle Swimming', path: '/swim/freestyle', description: 'Freestyle swimming techniques and races' },
-  { id: 'women-world-championships', name: 'Women World Swimming Championships', path: '/c/sports/women-world-swimming-championships', description: 'Women’s world championship swimming races and highlights' },
-];
+import { useCustomCategories } from '@/hooks/useCustomCategories';
+import { attachSavedPages } from '@/lib/sidebarAttachment';
+import { SWIM_GROUP, swimLinkDescription } from '@/data/swimLinks';
 
 const VIDEOS_PER_PAGE = 20;
 
 const Swimming = () => {
   const { uploadedVideos, isLoading } = useUploadedVideos();
   const [currentPage, setCurrentPage] = useState(1);
+  const { tree } = useCustomCategories();
+  // Same pages, same order as the sidebar's Swim group.
+  const swimPages = [...(attachSavedPages(SWIM_GROUP, tree).subItems || [])].sort((a, b) =>
+    a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })
+  );
   
   const swimVideos = filterVideosByCategory(uploadedVideos, 'swim');
   const totalPages = Math.ceil(swimVideos.length / VIDEOS_PER_PAGE);
@@ -51,15 +49,15 @@ const Swimming = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-          {sortByName(subcategories).map((sub) => (
+          {swimPages.map((sub) => (
             <Link key={sub.id} to={sub.path}>
               <Card className="hover:bg-accent transition-colors cursor-pointer h-full">
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3 mb-2">
                     <Waves className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">{sub.name}</h3>
+                    <h3 className="font-semibold">{sub.label}</h3>
                   </div>
-                  <p className="text-sm text-muted-foreground">{sub.description}</p>
+                  <p className="text-sm text-muted-foreground">{swimLinkDescription(sub)}</p>
                 </CardContent>
               </Card>
             </Link>

@@ -2,7 +2,7 @@ import React from 'react';
 import { House } from 'lucide-react';
 import { SidebarCategoryLinks } from './SidebarCategoryLinks';
 
-const realEstateLinks = [
+export const realEstateLinks = [
   { 
     id: 'real-estate',
     icon: House, 

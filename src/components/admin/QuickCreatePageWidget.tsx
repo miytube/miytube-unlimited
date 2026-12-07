@@ -20,7 +20,9 @@ import { Check, Plus, ExternalLink, ChevronsUpDown, X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { getSidebarMainCategoryRoute, sidebarMainCategoryOptions } from '@/data/sidebarMainCategories';
+import { sidebarSections } from '@/components/sidebar/sidebarSections';
+import { getSidebarParentOptions } from '@/lib/sidebarAttachment';
+import { useSite } from '@/hooks/useSite';
 import { canonicalHowToCategory } from '@/utils/howToCategory';
 
 // IMPORTANT: must match normalizeCategoryValue so created page slugs line up
@@ -37,7 +39,10 @@ const slugify = (s: string) =>
 type ParentOption = {
   slug: string;
   name: string;
-  source: 'hardcoded' | 'custom';
+  /** Sidebar section heading, to tell same-named groups apart. */
+  section?: string;
+  /** False when visitors can reach it through search only. */
+  inSidebar: boolean;
   customCategoryId?: string;
 };
 
@@ -45,6 +50,7 @@ export const QuickCreatePageWidget: React.FC = () => {
   const { isAdmin } = useAuth();
   const { tree, reload } = useCustomCategories(true);
   const { toast } = useToast();
+  const { isMiyTube } = useSite();
 
   const [open, setOpen] = useState(false);
 
@@ -63,28 +69,25 @@ export const QuickCreatePageWidget: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [createdUrls, setCreatedUrls] = useState<{ url: string; name: string }[]>([]);
 
+  // The groups visitors can open in the sidebar come first, from the same
+  // list the sidebar renders. Saved categories no group shows follow, marked
+  // as search-only.
   const parentOptions = useMemo<ParentOption[]>(() => {
-    const map = new Map<string, ParentOption>();
-    sidebarMainCategoryOptions.forEach((option) => {
-      map.set(option.slug, { slug: option.slug, name: option.name, source: 'hardcoded' });
-    });
-    tree.forEach((c) => {
-      const existing = map.get(c.slug);
-      if (existing) existing.customCategoryId = c.id;
-      else map.set(c.slug, { slug: c.slug, name: c.name, source: 'custom', customCategoryId: c.id });
-    });
-    const list = Array.from(map.values()).sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
-    );
-    if (pendingMain && !map.has(pendingMain.slug)) list.unshift(pendingMain);
+    const list: ParentOption[] = isMiyTube
+      ? getSidebarParentOptions(sidebarSections, tree)
+      : tree
+          .map((c) => ({ slug: c.slug, name: c.name, inSidebar: true, customCategoryId: c.id }))
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    if (pendingMain && !list.some((o) => o.slug === pendingMain.slug)) list.unshift(pendingMain);
     return list;
-  }, [tree, pendingMain]);
+  }, [tree, pendingMain, isMiyTube]);
 
   const filteredMains = useMemo(() => {
     const q = mainSearch.trim().toLowerCase();
     if (!q) return parentOptions;
     return parentOptions.filter(
-      (o) => o.name.toLowerCase().includes(q) || o.slug.includes(q)
+      (o) =>
+        o.name.toLowerCase().includes(q) || o.slug.includes(q) || (o.section || '').toLowerCase().includes(q)
     );
   }, [parentOptions, mainSearch]);
 
@@ -242,7 +245,7 @@ export const QuickCreatePageWidget: React.FC = () => {
         <DialogHeader>
           <DialogTitle>Create Watch Page</DialogTitle>
           <DialogDescription>
-            Select an existing main category from the list. Only create a new main category if it's not already there. Step 2 creates the sub-category page.
+            Pick the sidebar group visitors will open to find this page. Entries marked "Search only" are not in the sidebar. Step 2 creates the sub-category page.
           </DialogDescription>
         </DialogHeader>
 
@@ -273,7 +276,7 @@ export const QuickCreatePageWidget: React.FC = () => {
           <div className="space-y-4 py-2">
             {/* Step 1: Main Category */}
             <div className="space-y-2">
-              <Label>1. Main Category (pick existing — only create new if missing)</Label>
+              <Label>1. Sidebar group (where visitors will find the page)</Label>
               <Popover open={mainPickerOpen} onOpenChange={setMainPickerOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -282,7 +285,9 @@ export const QuickCreatePageWidget: React.FC = () => {
                     className="w-full justify-between font-normal"
                   >
                     <span className="truncate text-left">
-                      {selectedMain ? selectedMain.name : 'Select main category…'}
+                      {selectedMain
+                        ? `${selectedMain.name}${selectedMain.inSidebar ? '' : ' (search only)'}`
+                        : 'Select sidebar group…'}
                     </span>
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
@@ -309,7 +314,9 @@ export const QuickCreatePageWidget: React.FC = () => {
                           return (
                             <div className="px-2 py-2 border-b mb-1">
                               <p className="text-[11px] text-muted-foreground mb-1.5">
-                                Not in the list? Create it as a new main category:
+                                {isMiyTube
+                                  ? 'Not a sidebar group. A new main category is found through search only until it is added to the sidebar:'
+                                  : 'Not in the list? Create it as a new main category:'}
                               </p>
                               <button
                                 onClick={() => {
@@ -318,7 +325,7 @@ export const QuickCreatePageWidget: React.FC = () => {
                                   const newOpt: ParentOption = {
                                     slug,
                                     name: q,
-                                    source: 'custom',
+                                    inSidebar: !isMiyTube,
                                   };
                                   setPendingMain(newOpt);
                                   setMainSlug(slug);
@@ -360,11 +367,9 @@ export const QuickCreatePageWidget: React.FC = () => {
                               )}
                             />
                             <span className="flex-1 truncate">{opt.name}</span>
-                            {opt.source === 'custom' && !opt.customCategoryId && (
-                              <span className="ml-2 text-[10px] uppercase tracking-wide text-muted-foreground">
-                                new
-                              </span>
-                            )}
+                            <span className="ml-2 shrink-0 text-[10px] uppercase tracking-wide text-muted-foreground">
+                              {opt.inSidebar ? opt.section || '' : 'Search only'}
+                            </span>
                           </button>
                         );
                       })}
@@ -513,6 +518,11 @@ export const QuickCreatePageWidget: React.FC = () => {
                   </ScrollArea>
                 </PopoverContent>
               </Popover>
+              {selectedMain && !selectedMain.inSidebar && (
+                <p className="text-xs text-destructive">
+                  {selectedMain.name} is not a sidebar group, so this page will be found through search only.
+                </p>
+              )}
               <p className="text-xs text-muted-foreground">
                 Existing sub-categories are shown so you don't create duplicates. Type a new name and press Enter to add it under{' '}
                 {selectedMain ? <strong>{selectedMain.name}</strong> : 'main'}.

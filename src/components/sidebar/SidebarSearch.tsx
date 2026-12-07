@@ -5,6 +5,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useCustomCategories } from '@/hooks/useCustomCategories';
 import { getSidebarMainCategoryRoute } from '@/data/sidebarMainCategories';
+import { findLinkForSavedCategory } from '@/lib/sidebarAttachment';
+import { sidebarGroupLinks } from './sidebarSections';
 
 interface SearchItem {
   label: string;
@@ -247,19 +249,23 @@ export const SidebarSearch: React.FC = () => {
       items.push(item);
     };
     tree.forEach((cat) => {
+      // Name the sidebar group that shows these pages, so a search result
+      // says where the page sits in the sidebar.
+      const group = findLinkForSavedCategory(cat, sidebarGroupLinks, tree);
+      const groupName = group?.label || cat.name;
       const catRoute = getSidebarMainCategoryRoute(cat.slug) || `/c/${cat.slug}`;
-      push({ label: cat.name, path: catRoute, category: cat.name });
+      push({ label: cat.name, path: catRoute, category: groupName });
       cat.subcategories.forEach((sub) => {
         push({
           label: sub.name,
           path: `/c/${cat.slug}/${sub.slug}`,
-          category: cat.name,
+          category: groupName,
         });
         sub.watch_pages.forEach((w) => {
           push({
             label: w.name,
             path: `/c/${cat.slug}/${sub.slug}/${w.slug}`,
-            category: `${cat.name} • ${sub.name}`,
+            category: `${groupName} • ${sub.name}`,
           });
         });
       });

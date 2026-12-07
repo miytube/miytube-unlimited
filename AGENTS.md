@@ -31,3 +31,5 @@
 - Resolve retired How To parent names only at category selection and routing boundaries with howToCategory; keep child slugs untouched and the built-in parent page linked to the custom category tree. Why: duplicate parents must not hide custom shelves or alter unrelated subcategory normalization.
 - Fails upload choices use categoryAssignment; its shared filter accepts explicit current/legacy assignments, not generic tags. Why: independent shelves must not absorb Bloopers or unrelated fails.
 - Room handoffs validate query data; paid avatars require a click to avoid link-triggered charges.
+- Sidebar groups live in sidebarSections.ts and saved pages attach via src/lib/sidebarAttachment.ts; the sidebar, Swimming page, Create Page and sidebar search all read them, so no screen places a page another misses.
+- Upload and Edit Video get category choices only from useVideoCategoryChoices, so both forms offer the same pages.

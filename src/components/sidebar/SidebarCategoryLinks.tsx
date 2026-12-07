@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useCustomCategories } from '@/hooks/useCustomCategories';
-import { getSidebarMainCategoryRoute } from '@/data/sidebarMainCategories';
+import { attachSavedPages } from '@/lib/sidebarAttachment';
 
 interface SidebarSubItem {
   id: string;
@@ -207,87 +207,17 @@ const CollapsibleNavLink: React.FC<CollapsibleNavLinkProps> = ({ item, location 
 const sortByLabel = <T extends { label: string }>(arr: T[]): T[] =>
   [...arr].sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
 
-const normalizePath = (path: string) => path.replace(/\/+$/, '').toLowerCase();
-
-const isRedundantWatchPage = (
-  sub: { name: string; slug: string },
-  watch: { name: string; slug: string }
-) =>
-  sub.slug.toLowerCase() === watch.slug.toLowerCase() ||
-  sub.name.trim().toLowerCase() === watch.name.trim().toLowerCase();
-
 export const SidebarCategoryLinks: React.FC<SidebarCategoryProps> = ({ title, links }) => {
   const location = useLocation();
   const { tree } = useCustomCategories();
   const storageKey = `sidebar-category-${title.toLowerCase().replace(/\s+/g, '-')}`;
 
-  // Inject custom sub-categories / watch pages created from the admin into
-  // the matching hardcoded sidebar link (matched by link slug == custom category slug).
-  const normalizeForMatch = (value: string) =>
-    value
-      .toLowerCase()
-      .replace(/&/g, 'and')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-  const enrichedLinks = useMemo(() => {
-    return links.map((link) => {
-      const linkPath = link.path || '';
-      const segments = linkPath.replace(/^\//, '').split('/').filter(Boolean);
-      const lastSegment = segments[segments.length - 1] || '';
-      const linkLabelKey = normalizeForMatch(link.label || '');
-      const lastSegmentKey = normalizeForMatch(lastSegment);
-      const cat = tree.find((c) => {
-        const mappedRoute = getSidebarMainCategoryRoute(c.slug);
-        if (mappedRoute && mappedRoute === linkPath) return true;
-        const catSlugKey = normalizeForMatch(c.slug);
-        const catNameKey = normalizeForMatch(c.name);
-        // Match top-level or nested links whose label/last segment matches
-        // the custom category's slug or normalized name. This lets admins
-        // create a category like "Soccer & Football" (slug soccer-and-football)
-        // and have it auto-attach to the hardcoded "Soccer & Football" link.
-        if (catSlugKey === lastSegmentKey) return true;
-        if (catNameKey && catNameKey === linkLabelKey) return true;
-        if (catSlugKey === linkLabelKey) return true;
-        return false;
-      });
-      if (!cat) return link;
-      const extras: Array<{ id: string; label: string; path: string }> = [];
-      const existingItems = (link.subItems || []).flatMap((item) => [item, ...(item.subItems || [])]);
-      const seenPaths = new Set(existingItems.map((item) => normalizePath(item.path)));
-      const normalizeLabel = (label: string) => label.trim().toLowerCase().replace(/\s+/g, ' ');
-      const seenLabels = new Set(existingItems.map((item) => normalizeLabel(item.label)));
-      const addExtra = (item: { id: string; label: string; path: string }) => {
-        const pathKey = normalizePath(item.path);
-        const labelKey = normalizeLabel(item.label);
-        if (seenPaths.has(pathKey) || seenLabels.has(labelKey)) return;
-        seenPaths.add(pathKey);
-        seenLabels.add(labelKey);
-        extras.push(item);
-      };
-      cat.subcategories.forEach((sub) => {
-        // Always link via /c/ so CustomCategoryPage handles it. Hardcoded
-        // routes like /music/:category and /sports/:category are claimed by
-        // built-in landing pages first and would silently render the wrong
-        // screen ("recycling" back to a generic page).
-        const subPath = `/c/${cat.slug}/${sub.slug}`;
-        const isHiddenSub = sub.slug === 'main';
-        if (!isHiddenSub) {
-          addExtra({ id: `cc-${sub.id}`, label: sub.name, path: subPath });
-        }
-        sub.watch_pages.forEach((w) => {
-          if (isRedundantWatchPage(sub, w)) return;
-          if (seenLabels.has(normalizeLabel(w.name))) return;
-          addExtra({
-            id: `cc-w-${w.id}`,
-            label: isHiddenSub ? w.name : `${sub.name} • ${w.name}`,
-            path: `${subPath}/${w.slug}`,
-          });
-        });
-      });
-      if (extras.length === 0) return link;
-      return { ...link, subItems: [...(link.subItems || []), ...extras] };
-    });
-  }, [links, tree]);
+  // Saved pages attach to their group by the shared rule that Create Page,
+  // search and the Swimming page also use.
+  const enrichedLinks = useMemo(
+    () => links.map((link) => attachSavedPages(link, tree)),
+    [links, tree]
+  );
 
   const sortedLinks = sortByLabel(enrichedLinks).map(link => ({
     ...link,

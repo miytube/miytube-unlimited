@@ -1,3 +1,6 @@
+## Shared page lists (Swim, Create Page, video forms)
+- [x] Swim sidebar group and Swimming page read one list; Create Page lists the real sidebar groups and marks the rest search-only; Upload and Edit Video share category choices. Three Rome videos corrected to the Women World Swimming Championships page. 11 tests and browser checks passed; frontend awaits publishing.
+
 ## I Be Thinking / The Room
 - [x] Added a clear introduction, three-step guide and three clickable starter statements; desktop/phone starter and custom-statement handoffs verified for Agree/Disagree, three regression tests passed. Frontend awaits publishing.
 - [x] Added /i-be-thinking statement creation, shareable links, Agree/Disagree and The Room handoff; reactions are session choices, not public vote totals.
