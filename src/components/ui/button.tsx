@@ -18,6 +18,9 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        "thought-teal": "bg-thinking-teal-soft text-thinking-teal border border-thinking-teal/25 hover:bg-thinking-teal/20",
+        "thought-coral": "bg-thinking-coral-soft text-thinking-coral border border-thinking-coral/25 hover:bg-thinking-coral/20",
+        "thought-gold": "bg-thinking-gold-soft text-thinking-gold border border-thinking-gold/25 hover:bg-thinking-gold/20",
       },
       size: {
         default: "h-10 px-4 py-2",

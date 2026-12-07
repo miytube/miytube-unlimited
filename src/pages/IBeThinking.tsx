@@ -8,10 +8,10 @@ import { usePageSEO } from '@/hooks/usePageSEO';
 import { roomHandoffPath, type RoomStance } from '@/lib/roomHandoff';
 
 const starterStatements = [
-  { topic: 'Music', statement: 'Jimi Hendrix is the greatest guitarist of all time.' },
-  { topic: 'Sports', statement: 'College football playoffs should stay at 12 teams.' },
-  { topic: 'Life', statement: 'Experience teaches us more than school ever could.' },
-];
+  { topic: 'Music', statement: 'Jimi Hendrix is the greatest guitarist of all time.', variant: 'thought-teal' },
+  { topic: 'Sports', statement: 'College football playoffs should stay at 12 teams.', variant: 'thought-coral' },
+  { topic: 'Life', statement: 'Experience teaches us more than school ever could.', variant: 'thought-gold' },
+] as const;
 
 export default function IBeThinking() {
   const [params, setParams] = useSearchParams();
@@ -36,28 +36,28 @@ export default function IBeThinking() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground px-5 sm:px-10 py-6">
+    <main className="thinking-page min-h-screen bg-thinking-paper text-foreground border-t-8 border-thinking-teal px-5 sm:px-10 py-6">
       <header className="flex items-center justify-between gap-4 border-b border-border pb-5 max-w-5xl mx-auto">
         <Link to="/" className="text-sm font-semibold text-muted-foreground hover:text-foreground inline-flex items-center gap-2"><ArrowLeft className="h-4 w-4" /> MiyTube</Link>
-        <Button variant="ghost" asChild><Link to="/the-room"><MessageSquare className="mr-2 h-4 w-4" /> The Room</Link></Button>
+        <Button variant="ghost" className="text-foreground" asChild><Link to="/the-room"><MessageSquare className="mr-2 h-4 w-4" /> The Room</Link></Button>
       </header>
       <div className="max-w-3xl mx-auto py-10 sm:py-16">
-        <h1 className="text-4xl sm:text-5xl font-serif font-bold leading-tight">I Be Thinking</h1>
+        <h1 className="text-4xl sm:text-5xl font-serif font-bold leading-tight text-thinking-teal">I Be <span className="decoration-thinking-coral underline decoration-4 underline-offset-8">Thinking</span></h1>
         <p className="mt-5 text-lg leading-relaxed text-muted-foreground max-w-2xl">
           Got a hot take, a big question, or an unfiltered truth? Put it on the record.
           Choose Agree or Disagree, then step into The Room to make your case with Maya, your AI host.
         </p>
         {!validShared ? (
           <>
-          <ol aria-label="From a thought to a conversation" className="mt-8 grid gap-6 border-y border-border py-6 sm:grid-cols-3">
+          <ol aria-label="From a thought to a conversation" className="mt-8 grid gap-0 border-y border-border py-6 sm:grid-cols-3">
             {[
-              { title: 'Put it down', description: 'Write your statement on sports, music, culture, or life.' },
-              { title: 'Take a stand', description: 'Choose your side and share the statement link with friends.' },
-              { title: 'Enter The Room', description: 'Bring that exact debate to Maya and explore your viewpoint.' },
+              { title: 'Put it down', description: 'Write your statement on sports, music, culture, or life.', color: 'bg-thinking-teal-soft text-thinking-teal border-thinking-teal' },
+              { title: 'Take a stand', description: 'Choose your side and share the statement link with friends.', color: 'bg-thinking-coral-soft text-thinking-coral border-thinking-coral' },
+              { title: 'Enter The Room', description: 'Bring that exact debate to Maya and explore your viewpoint.', color: 'bg-thinking-gold-soft text-thinking-gold border-thinking-gold' },
             ].map((step, index) => (
-              <li key={step.title} className="flex items-start gap-3 sm:block">
-                <span className="text-2xl font-serif font-bold text-primary shrink-0 sm:block sm:mb-2" aria-hidden="true">{index + 1}.</span>
-                <div><h2 className="font-semibold text-lg">{step.title}</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.description}</p></div>
+              <li key={step.title} className={`flex items-start gap-3 sm:block p-5 border-t-4 ${step.color}`}>
+                <span className="text-2xl font-serif font-bold shrink-0 sm:block sm:mb-2" aria-hidden="true">{index + 1}.</span>
+                <div><h2 className="font-semibold text-lg">{step.title}</h2><p className="mt-1 text-sm leading-relaxed text-foreground">{step.description}</p></div>
               </li>
             ))}
           </ol>
@@ -76,15 +76,15 @@ export default function IBeThinking() {
             <h2 id="starter-heading" className="text-sm font-semibold text-muted-foreground">A thought to get you started</h2>
             <div className="mt-3 flex flex-col gap-2">
               {starterStatements.map(starter => (
-                <Button key={starter.topic} variant="ghost" className="h-auto min-h-12 justify-start whitespace-normal text-left py-3 px-3" onClick={() => {
+                <Button key={starter.topic} variant={starter.variant} className="h-auto min-h-12 justify-start whitespace-normal text-left py-3 px-3" onClick={() => {
                   setTopic(starter.topic);
                   setStatement(starter.statement);
                   setStance(null);
                   setCopied(false);
                   setShareError('');
-                  setParams(starter);
+                  setParams({ topic: starter.topic, statement: starter.statement });
                 }}>
-                  <ArrowRight className="mr-3 h-4 w-4 shrink-0 text-primary" />
+                  <ArrowRight className="mr-3 h-4 w-4 shrink-0" />
                   <span className="leading-relaxed">{starter.statement}</span>
                 </Button>
               ))}
@@ -96,8 +96,8 @@ export default function IBeThinking() {
             {sharedTopic && <p className="text-sm font-semibold text-primary mb-5 break-words">{sharedTopic}</p>}
             <blockquote className="font-serif text-3xl sm:text-4xl leading-snug break-words whitespace-pre-wrap border-l-4 border-primary pl-5">{sharedStatement}</blockquote>
             <div className="grid grid-cols-2 gap-3 mt-10" role="group" aria-label="Your viewpoint">
-              <Button variant={stance === 'agree' ? 'default' : 'outline'} onClick={() => setStance('agree')} aria-pressed={stance === 'agree'} className="h-14 text-base"><ThumbsUp className="mr-2 h-5 w-5" /> Agree</Button>
-              <Button variant={stance === 'disagree' ? 'destructive' : 'outline'} onClick={() => setStance('disagree')} aria-pressed={stance === 'disagree'} className="h-14 text-base"><ThumbsDown className="mr-2 h-5 w-5" /> Disagree</Button>
+              <Button variant="thought-teal" onClick={() => setStance('agree')} aria-pressed={stance === 'agree'} className="h-14 text-base aria-pressed:ring-2 aria-pressed:ring-thinking-teal"><ThumbsUp className="mr-2 h-5 w-5" /> Agree</Button>
+              <Button variant="thought-coral" onClick={() => setStance('disagree')} aria-pressed={stance === 'disagree'} className="h-14 text-base aria-pressed:ring-2 aria-pressed:ring-thinking-coral"><ThumbsDown className="mr-2 h-5 w-5" /> Disagree</Button>
             </div>
             {stance && <div className="mt-8 border-t border-border pt-6" aria-live="polite">
               <p className="text-lg mb-4">{stance === 'agree' ? 'Add your voice. What makes the case?' : 'See it differently? Make your case.'}</p>

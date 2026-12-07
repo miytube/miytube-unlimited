@@ -24,6 +24,15 @@ export default {
 				'table-felt': 'var(--table-felt)'
 			},
 			colors: {
+				thinking: {
+					paper: 'hsl(var(--thinking-paper))',
+					teal: 'hsl(var(--thinking-teal))',
+					coral: 'hsl(var(--thinking-coral))',
+					gold: 'hsl(var(--thinking-gold))',
+					'teal-soft': 'hsl(var(--thinking-teal-soft))',
+					'coral-soft': 'hsl(var(--thinking-coral-soft))',
+					'gold-soft': 'hsl(var(--thinking-gold-soft))',
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
