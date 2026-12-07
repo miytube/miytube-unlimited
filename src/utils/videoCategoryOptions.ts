@@ -1,6 +1,7 @@
 import { getSubcategoryOptionsForCategory } from '@/utils/subcategoryOptions';
 import { getKnownParentCategoryOptions } from '@/utils/categoryAssignment';
 import { canonicalHowToCategory } from '@/utils/howToCategory';
+import { contentTypes } from '@/data/contentTypes';
 import { getSidebarPageChoices, type SavedCategory, type SidebarGroupLink } from '@/lib/sidebarAttachment';
 
 // Category and subcategory choices for a video. Upload and Edit Video both
@@ -14,6 +15,12 @@ export interface CategoryChoice {
 export interface CategoryChoiceGroup extends CategoryChoice {
   subcategories?: CategoryChoice[];
 }
+
+// The main categories every video form starts from. Only real parents belong
+// here: individual watch pages are subcategories, never categories.
+export const standardVideoCategories: CategoryChoiceGroup[] = (contentTypes.video?.categories || []).map(
+  (category) => ({ id: category.id, name: category.name, subcategories: category.subcategories || [] })
+);
 
 // "MMA & Fighting", "mma-and-fighting" and "mma & fighting" are one bucket.
 export const categoryChoiceKey = (value?: string) =>

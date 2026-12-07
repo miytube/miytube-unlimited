@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCategoryChoices, buildSubcategoryChoices, findCategoryChoice } from './videoCategoryOptions';
+import { buildCategoryChoices, buildSubcategoryChoices, findCategoryChoice, standardVideoCategories } from './videoCategoryOptions';
+import { getSubcategoryOptionsForCategory } from './subcategoryOptions';
 import { SWIM_GROUP } from '@/data/swimLinks';
 import { allCategoryMappings } from '@/data/allCategoryMappings';
 
@@ -68,5 +69,24 @@ describe('Courts uploads', () => {
       ids(buildSubcategoryChoices({ selectedCategory: 'courts', categories, tree: courtsTree })).includes('supreme-court-justices'),
       true
     );
+  });
+});
+
+describe('Category and subcategory lists stay separate', () => {
+  test('individual watch pages are not offered as main categories', () => {
+    const categories = buildCategoryChoices(standardVideoCategories, []);
+    const categoryIds = ids(categories);
+    for (const page of ['container-ships', 'amphibians', 'courts-police-crime', 'sports-fishing']) {
+      assert.equal(categoryIds.includes(page), false, page);
+    }
+    assert.ok(categories.length < 200, `${categories.length} categories`);
+  });
+
+  test('a category only gets the pages filed under it, not those of a parent its name contains', () => {
+    const sports = getSubcategoryOptionsForCategory('sports').length;
+    assert.ok(sports > 0);
+    for (const name of ['sports-fishing', 'High School Sports', 'something-brand-new']) {
+      assert.ok(getSubcategoryOptionsForCategory(name).length < 20, name);
+    }
   });
 });

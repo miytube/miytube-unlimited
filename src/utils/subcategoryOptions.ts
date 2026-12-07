@@ -25,7 +25,10 @@ export const getSubcategoriesByCategory = (categoryId: string): Array<{ id: stri
     const parentName = value.parent?.name?.toLowerCase() || '';
     const parentRoute = value.parent?.route?.toLowerCase().replace('/', '') || '';
     
-    if (parentName.includes(categoryName) || parentRoute.includes(categoryId.replace(/-/g, '')) || categoryName.includes(parentName)) {
+    // Only pages filed under exactly this category: a looser match hands a
+    // category every page of any parent whose name it merely contains.
+    if (!parentName) return;
+    if (parentName === categoryName || parentRoute.replace(/-/g, '') === categoryId.toLowerCase().replace(/-/g, '')) {
       subcategories.push({
         id: key,
         name: value.title
