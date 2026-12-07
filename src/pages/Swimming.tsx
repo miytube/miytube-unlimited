@@ -17,6 +17,7 @@ const subcategories = [
   { id: 'plummet', name: 'Plummet', path: '/swim/plummet', description: 'High diving and extreme water jumps' },
   { id: 'jump', name: 'Jump', path: '/swim/jump', description: 'Water jumping and cliff diving videos' },
   { id: 'freestyle', name: 'Freestyle Swimming', path: '/swim/freestyle', description: 'Freestyle swimming techniques and races' },
+  { id: 'women-world-championships', name: 'Women World Swimming Championships', path: '/c/sports/women-world-swimming-championships', description: 'Women’s world championship swimming races and highlights' },
 ];
 
 const VIDEOS_PER_PAGE = 20;
