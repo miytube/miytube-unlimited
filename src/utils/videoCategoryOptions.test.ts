@@ -2,6 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCategoryChoices, buildSubcategoryChoices, findCategoryChoice } from './videoCategoryOptions';
 import { SWIM_GROUP } from '@/data/swimLinks';
+import { allCategoryMappings } from '@/data/allCategoryMappings';
 
 const tree = [
   {
@@ -50,5 +51,22 @@ describe('Upload and Edit Video share category choices', () => {
     assert.equal(findCategoryChoice(categories, 'Sports')?.id, 'sports');
     assert.equal(findCategoryChoice(categories, 'how-to-and-style')?.id, 'how-to-style');
     assert.equal(ids(categories).filter((id) => id === 'how-to-style').length, 1);
+  });
+});
+
+describe('Courts uploads', () => {
+  test('choosing Courts files the video under the Courts page, not Crime', () => {
+    const builtIn = Object.entries(allCategoryMappings)
+      .filter(([, info]) => !info.parent)
+      .map(([id, info]) => ({ id, name: info.title }));
+    const courtsTree = [
+      { id: 'c9', slug: 'courts', name: 'Courts', subcategories: [{ id: 's9', slug: 'supreme-court-justices', name: 'Supreme Court Justices', watch_pages: [] }] },
+    ];
+    const categories = buildCategoryChoices(builtIn, courtsTree);
+    assert.equal(findCategoryChoice(categories, 'Courts')?.id, 'courts');
+    assert.deepEqual(
+      ids(buildSubcategoryChoices({ selectedCategory: 'courts', categories, tree: courtsTree })).includes('supreme-court-justices'),
+      true
+    );
   });
 });
