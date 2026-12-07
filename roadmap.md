@@ -1,3 +1,8 @@
+## I Be Thinking / The Room
+- [x] Added /i-be-thinking statement creation, shareable links, Agree/Disagree and The Room handoff; reactions are session choices, not public vote totals.
+- [x] Verified both real Maya openings and follow-up replies, original statement/viewpoint, return link, phone layout, ordinary Room entry and three handoff tests. Frontend awaits publishing.
+- [ ] Connect ibethinking.com — starting fresh confirmed; separate hosting/domain connection requires owner setup. No DNS changed.
+
 ## Retired college championship watchpage
 - [x] Redirected both old addresses to the active Conferences Championship watchpage; route test passed and both browser visits showed the 16 real videos. Uploads untouched; frontend awaits publishing.
 

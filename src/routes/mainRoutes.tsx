@@ -27,6 +27,7 @@ import LongVideos from "@/pages/LongVideos";
 import NewsAndPolitics from "@/pages/NewsAndPolitics";
 import TalkAtCha from "@/pages/TalkAtCha";
 import TheRoom from "@/pages/TheRoom";
+import IBeThinking from "@/pages/IBeThinking";
 import AvatarStudio from "@/pages/AvatarStudio";
 import MiyTubeShop from "@/pages/MiyTubeShop";
 import GameRoom from "@/pages/GameRoom";
@@ -260,6 +261,8 @@ export const mainRoutes = [
 
   // The Room — MiyTube interview series
   <Route key="the-room" path="/the-room" element={<TheRoom />} />,
+  <Route key="i-be-thinking" path="/i-be-thinking" element={<IBeThinking />} />,
+  <Route key="theroom" path="/theroom" element={<TheRoom />} />,
 
   // Avatar Studio — MiyTube Passport characters
   <Route key="avatar-studio" path="/avatar" element={<AvatarStudio />} />,

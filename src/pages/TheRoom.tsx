@@ -17,7 +17,8 @@ import {
   MicOff,
   Circle,
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { readRoomHandoff, handoffOpening } from '@/lib/roomHandoff';
 import { getOpeningHook } from '@/lib/mayaLibrary';
 import { supabase } from '@/integrations/supabase/client';
 import { getCurrentSiteId } from '@/config/sites';
@@ -89,6 +90,9 @@ const TheRoom = () => {
   const { isPremium } = useRoomPremium(user?.id);
   const guest = useRoomGuest(user?.id);
   const navigate = useNavigate();
+  const location = useLocation();
+  const [handoff, setHandoff] = useState(() => readRoomHandoff(location.search));
+  const launchedHandoff = useRef(false);
   const [videos, setVideos] = useState<RoomVideo[]>([]);
   const [articles, setArticles] = useState<RoomArticle[]>([]);
   const [channelNames, setChannelNames] = useState<Record<string, string>>({});
@@ -113,6 +117,7 @@ const TheRoom = () => {
 
   // Blind-hook teaser (cinematic intro)
   const [showTeaser, setShowTeaser] = useState(() => {
+    if (readRoomHandoff(location.search)) return false;
     if (typeof window === 'undefined') return true;
     return sessionStorage.getItem('the-room-teaser-seen') !== '1';
   });
@@ -263,28 +268,37 @@ const TheRoom = () => {
     }
   };
 
-  const handleLaunch = (rawTopic?: string) => {
+  const handleLaunch = (rawTopic?: string, fromHandoff = false) => {
     const chosen = (rawTopic ?? topicInput).trim();
     if (!chosen) return;
     setTopic(chosen);
     setTopicInput(chosen);
     setIsLaunched(true);
-    setMessages([]);
+    const openingHistory: RoomMessage[] = fromHandoff && handoff
+      ? [{ sender: 'GUEST', text: handoffOpening(handoff) }] : [];
+    setMessages(openingHistory);
     setActiveCanvasBlock(null);
     setCameraReady(false);
     setLoadingStep(0);
     setThemeVibe('DEFAULT');
     setRoomError(null);
     window.setTimeout(() => setCameraReady(true), 1200);
-    if (isPremium || isAdmin) void startAvatar();
-    const hook = getOpeningHook(chosen);
+    // An external link must not automatically consume paid avatar minutes.
+    if (!fromHandoff && (isPremium || isAdmin)) void startAvatar();
+    const hook = fromHandoff ? null : getOpeningHook(chosen);
     if (hook) {
       setMessages([{ sender: 'AI_HOST', text: hook }]);
       void speakMayaVoice(hook);
     } else {
-      askHost(chosen, []);
+      void askHost(chosen, openingHistory);
     }
   };
+
+  useEffect(() => {
+    if (!handoff || launchedHandoff.current) return;
+    launchedHandoff.current = true;
+    handleLaunch(handoff.topic, true);
+  }, [handoff]);
 
   const handleSend = () => {
     const text = guestInput.trim();
@@ -304,6 +318,8 @@ const TheRoom = () => {
   };
 
   const exitRoom = () => {
+    setHandoff(null);
+    if (handoff) navigate('/the-room', { replace: true });
     mic.stop();
     recorder.stop();
     stopMayaVoice();
@@ -389,6 +405,14 @@ const TheRoom = () => {
           <Link to="/" className="font-semibold text-primary">MiyTube</Link> / The Room
         </p>
 
+        {handoff && (
+          <section aria-label="From I Be Thinking" className="mb-6 border-l-4 border-primary bg-muted p-4 text-foreground">
+            <p className="text-sm font-semibold">From I Be Thinking · Your viewpoint: {handoff.stance === 'agree' ? 'Agree' : 'Disagree'}</p>
+            <p className="mt-2 break-words whitespace-pre-wrap">{handoff.statement}</p>
+            <Button variant="link" asChild className="px-0 mt-2"><Link to={`/i-be-thinking?${new URLSearchParams({ topic: handoff.topic, statement: handoff.statement })}`}>Back to I Be Thinking</Link></Button>
+          </section>
+        )}
+
         {!isLaunched ? (
           <>
             {/* Launch screen */}
@@ -416,6 +440,7 @@ const TheRoom = () => {
                 <p className="text-muted-foreground mt-4 text-lg sm:text-xl font-medium">
                   You name the topic. We build the room.
                 </p>
+                <Button variant="link" asChild className="mt-3"><Link to="/i-be-thinking">I Be Thinking</Link></Button>
 
                 <div className="mt-8 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
                   <Input
