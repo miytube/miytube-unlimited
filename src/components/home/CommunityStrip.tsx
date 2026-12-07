@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { LineChart, Trophy, Newspaper, Music2, PlaySquare, MonitorPlay, BookOpen, Medal } from 'lucide-react';
+import { LineChart, Trophy, MessageSquare, Music2, PlaySquare, MonitorPlay, BookOpen, Medal } from 'lucide-react';
 
 const COMMUNITIES: { to?: string; href?: string; label: string; blurb: string; Icon: typeof Medal }[] = [
   { to: '/gmatrader-articles', label: 'GmaTrader', blurb: 'Nasdaq futures, markets', Icon: LineChart },
   { to: '/sports-high-school', label: 'High School Sports', blurb: 'CIF games & playoffs', Icon: Trophy },
   { href: 'https://sportsbeginend.com/?utm_source=miytube&utm_medium=referral&utm_campaign=community_strip', label: 'Sports Begins End', blurb: 'Legends from childhood to retirement', Icon: Medal },
   { to: '/books', label: 'Books & Booksem', blurb: 'Reviews, classics, The Art of War', Icon: BookOpen },
-  { to: '/breaking-news', label: 'Breaking News', blurb: 'What just happened', Icon: Newspaper },
+  { to: '/i-be-thinking', label: 'I Be Thinking', blurb: 'Say it. Take a side. Talk it out.', Icon: MessageSquare },
   { to: '/music', label: 'Music', blurb: 'Videos, genres, live sets', Icon: Music2 },
   { to: '/shorts/feed', label: 'Shorts Feed', blurb: 'Swipe up for the next one', Icon: PlaySquare },
   { to: '/the-room', label: 'The Room', blurb: 'You name the topic. We build the room.', Icon: MonitorPlay },
