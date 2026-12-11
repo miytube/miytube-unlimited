@@ -1,0 +1,293 @@
+import { useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft, AlertTriangle, CheckCircle2, ExternalLink, Fuel, Star } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { VideoCard } from '@/components/VideoCard';
+import { RetailerMenu } from '@/components/car/RetailerMenu';
+import { useUploadedVideos } from '@/context/UploadedVideosContext';
+import { usePageSEO } from '@/hooks/usePageSEO';
+import { filterVideosByCategory } from '@/utils/videoFiltering';
+import { FLUIDS, INSURANCE_DISCOUNTS, INSURERS, MAINTENANCE, REPAIR_JOBS, VERDICT_LABEL, type RepairVerdict } from '@/data/carGuide';
+import {
+  CAR_BASE_PATH, PARTS_RETAILERS, TIRE_RETAILERS, formatRecallDate, isValidVin, isValidZip, normalizeVin,
+  parseCarTab, parseVehicleParams, pickRepairVideos, shopFinderLinks, type Vehicle,
+} from '@/lib/carVehicleInfo';
+import { decodeVin, fetchComplaintCount, fetchRecalls, fetchSafetyRatings } from '@/lib/carVehicleApi';
+
+const REPAIR_CATEGORIES = ['car-repairs', 'cars-repairs', 'cars-repairs-major', 'cars-repairs-minor', 'cars-repairs-hacks', 'cars-repairs-maintenance'];
+const verdictClass: Record<RepairVerdict, string> = {
+  'diy-easy': 'border-car-emerald/40 text-car-emerald',
+  'diy-moderate': 'border-car-amber/40 text-car-amber',
+  shop: 'border-destructive/50 text-destructive',
+};
+const card = 'rounded-lg border border-border bg-card p-5';
+const outLink = 'inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4 hover:no-underline';
+
+const Out = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" className={outLink}>{children} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a>
+);
+
+function VinSpecs({ vin }: { vin: string }) {
+  const decoded = useQuery({ queryKey: ['car-vin', vin], queryFn: () => decodeVin(vin), staleTime: Infinity });
+  if (decoded.isLoading) return <p className="mt-6 text-muted-foreground">Decoding VIN…</p>;
+  if (decoded.isError) return <p role="alert" className="mt-6 text-destructive">The NHTSA VIN service did not respond, so VIN details are not shown.</p>;
+  const row = decoded.data ?? {};
+  const rows: [string, string][] = ([
+    ['Trim', [row.Series, row.Trim].filter(Boolean).join(' ')],
+    ['Body', row.BodyClass],
+    ['Engine', [row.DisplacementL && `${Number(row.DisplacementL).toFixed(1)} L`, row.EngineCylinders && `${row.EngineCylinders} cylinders`, row.EngineModel].filter(Boolean).join(', ')],
+    ['Fuel', row.FuelTypePrimary],
+    ['Drive', row.DriveType],
+    ['Transmission', [row.TransmissionStyle, row.TransmissionSpeeds && `${row.TransmissionSpeeds}-speed`].filter(Boolean).join(', ')],
+    ['Doors', row.Doors],
+    ['Built in', [row.PlantCity, row.PlantCountry].filter(Boolean).join(', ')],
+  ] as [string, string | undefined][]).filter((entry): entry is [string, string] => Boolean(entry[1]));
+  return (
+    <section aria-label="VIN details" className={`${card} mt-6`}>
+      <h2 className="font-semibold">Decoded from VIN <span className="font-mono text-muted-foreground">{vin}</span></h2>
+      <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
+        {rows.map(([label, value]) => (<div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>))}
+      </dl>
+      <p className="mt-3 text-sm text-muted-foreground">Source: NHTSA. Details the maker did not report to NHTSA are left out.</p>
+    </section>
+  );
+}
+
+function RepairTab({ vehicle }: { vehicle: Vehicle }) {
+  const { uploadedVideos } = useUploadedVideos();
+  const repairVideos = filterVideosByCategory(uploadedVideos, 'car-repairs', REPAIR_CATEGORIES);
+  const picked = pickRepairVideos(repairVideos, vehicle);
+  return (
+    <div className="space-y-8">
+      <section aria-labelledby="repair-jobs">
+        <h2 id="repair-jobs" className="text-xl font-semibold">Can you fix it yourself?</h2>
+        <p className="mt-1 text-muted-foreground">General guidance for most cars, not a rating for the {vehicle.make} {vehicle.model} specifically. Difficulty varies by engine and model.</p>
+        <ul className="mt-4 grid gap-3 md:grid-cols-2">
+          {REPAIR_JOBS.map(({ job, verdict, why }) => (
+            <li key={job} className={card}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-semibold">{job}</h3>
+                <Badge variant="outline" className={verdictClass[verdict]}>{VERDICT_LABEL[verdict]}</Badge>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{why}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="repair-videos">
+        <h2 id="repair-videos" className="text-xl font-semibold">{picked.matched ? `${vehicle.make} repair videos on MiyTube` : 'Car repair videos on MiyTube'}</h2>
+        {picked.videos.length === 0 ? (
+          <p className="mt-2 text-muted-foreground">No car repair videos have been uploaded yet. <Link to="/cars/repairs" className={outLink}>Open Car Repairs</Link></p>
+        ) : (
+          <>
+            {!picked.matched && <p className="mt-1 text-muted-foreground">No video names the {vehicle.make} {vehicle.model} yet, so these are the latest general repair videos.</p>}
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {picked.videos.map(video => (
+                <VideoCard key={video.id} id={video.id} title={video.title} thumbnail={video.thumbnail} channelName="MiyTube" views={video.views} timestamp={video.timestamp} duration={video.duration} description={video.description} />
+              ))}
+            </div>
+            <p className="mt-4"><Link to="/cars/repairs" className={outLink}>All car repair videos</Link></p>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function FluidsTab({ vehicle }: { vehicle: Vehicle }) {
+  return (
+    <section aria-labelledby="fluids-heading">
+      <h2 id="fluids-heading" className="text-xl font-semibold">Fluids</h2>
+      <p className="mt-1 text-muted-foreground">Exact grades and capacities for the {vehicle.year} {vehicle.make} {vehicle.model} are in its owner's manual. Each store search below is already filled in with your vehicle.</p>
+      <ul className="mt-4 grid gap-3 md:grid-cols-2">
+        {FLUIDS.map(fluid => (
+          <li key={fluid.name} className={`${card} flex flex-col gap-4`}>
+            <div><h3 className="font-semibold">{fluid.name}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{fluid.note}</p></div>
+            <RetailerMenu label="Shop Retailers" retailers={PARTS_RETAILERS} vehicle={vehicle} item={fluid.search} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function TiresTab({ vehicle }: { vehicle: Vehicle }) {
+  return (
+    <div className="space-y-8">
+      <section aria-labelledby="tires-heading" className={card}>
+        <h2 id="tires-heading" className="text-xl font-semibold">Tires</h2>
+        <p className="mt-2 leading-relaxed text-muted-foreground">Your factory tire size and the correct front and rear pressure are on the sticker inside the driver's door jamb. The size also appears on the tire sidewall, in a form like 245/45R18. Use the door sticker for pressure, not the maximum printed on the tire.</p>
+        <div className="mt-4"><RetailerMenu label="Shop Tire Retailers" retailers={TIRE_RETAILERS} vehicle={vehicle} item="tires" /></div>
+      </section>
+      <section aria-labelledby="maintenance-heading">
+        <h2 id="maintenance-heading" className="text-xl font-semibold">Typical maintenance</h2>
+        <p className="mt-1 text-muted-foreground">Common ranges across makes. The schedule in your owner's manual is the one to follow.</p>
+        <ul className="mt-4 divide-y divide-border rounded-lg border border-border bg-card">
+          {MAINTENANCE.map(({ item, typical }) => (
+            <li key={item} className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between"><span className="font-medium">{item}</span><span className="text-sm text-muted-foreground sm:text-right">{typical}</span></li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function SafetyTab({ vehicle }: { vehicle: Vehicle }) {
+  const key = [vehicle.year, vehicle.make, vehicle.model];
+  const recalls = useQuery({ queryKey: ['car-recalls', ...key], queryFn: () => fetchRecalls(vehicle), staleTime: Infinity });
+  const ratings = useQuery({ queryKey: ['car-ratings', ...key], queryFn: () => fetchSafetyRatings(vehicle), staleTime: Infinity });
+  const complaints = useQuery({ queryKey: ['car-complaints', ...key], queryFn: () => fetchComplaintCount(vehicle), staleTime: Infinity });
+  return (
+    <div className="space-y-8">
+      <section aria-labelledby="recalls-heading">
+        <h2 id="recalls-heading" className="text-xl font-semibold">Safety recalls</h2>
+        {recalls.isLoading && <p className="mt-2 text-muted-foreground">Checking NHTSA recall records…</p>}
+        {recalls.isError && <p role="alert" className="mt-2 text-destructive">NHTSA recall records did not load. Please try again in a moment.</p>}
+        {recalls.isSuccess && (recalls.data.length === 0 ? (
+          <p className="mt-3 flex items-start gap-2 rounded-lg border border-car-emerald/40 bg-card p-4"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-car-emerald" aria-hidden="true" /><span>NHTSA lists no recall campaigns for the {vehicle.year} {vehicle.make} {vehicle.model}.</span></p>
+        ) : (
+          <>
+            <p className="mt-3 flex items-start gap-2 rounded-lg border border-car-amber/40 bg-card p-4"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-car-amber" aria-hidden="true" /><span><strong>{recalls.data.length} recall {recalls.data.length === 1 ? 'campaign' : 'campaigns'}</strong> on record for this model year. A campaign may cover only some cars and may already be repaired on yours.</span></p>
+            <ul className="mt-4 space-y-3">
+              {recalls.data.map(recall => (
+                <li key={recall.NHTSACampaignNumber} className={card}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-semibold">{recall.Component}</h3>
+                    {recall.parkIt && <Badge variant="outline" className="border-destructive/50 text-destructive">Do not drive</Badge>}
+                    {recall.parkOutSide && <Badge variant="outline" className="border-destructive/50 text-destructive">Park outside</Badge>}
+                  </div>
+                  <p className="mt-1 text-sm text-muted-foreground">Campaign {recall.NHTSACampaignNumber}{formatRecallDate(recall.ReportReceivedDate) && ` · ${formatRecallDate(recall.ReportReceivedDate)}`}</p>
+                  <p className="mt-3 text-sm leading-relaxed">{recall.Summary}</p>
+                  {recall.Consequence && <p className="mt-2 text-sm leading-relaxed"><span className="font-semibold">Risk: </span>{recall.Consequence}</p>}
+                  {recall.Remedy && <p className="mt-2 text-sm leading-relaxed"><span className="font-semibold">Fix: </span>{recall.Remedy}</p>}
+                </li>
+              ))}
+            </ul>
+          </>
+        ))}
+        <p className="mt-4 text-muted-foreground">To see whether a recall is still open on your own car, enter your VIN at <Out href="https://www.nhtsa.gov/recalls">NHTSA.gov/recalls</Out>. Recall repairs are free at the dealer.</p>
+      </section>
+
+      <section aria-labelledby="ratings-heading">
+        <h2 id="ratings-heading" className="text-xl font-semibold">Crash ratings and complaints</h2>
+        {ratings.isLoading && <p className="mt-2 text-muted-foreground">Loading NHTSA ratings…</p>}
+        {ratings.isError && <p role="alert" className="mt-2 text-destructive">NHTSA crash ratings did not load.</p>}
+        {ratings.isSuccess && ratings.data.length === 0 && <p className="mt-2 text-muted-foreground">NHTSA has no crash-test ratings on file for this vehicle.</p>}
+        {ratings.isSuccess && ratings.data.length > 0 && (
+          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+            {ratings.data.map(rating => (
+              <li key={rating.description} className={card}>
+                <h3 className="font-semibold">{rating.description}</h3>
+                <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                  {([['Overall', rating.overall], ['Front crash', rating.front], ['Side crash', rating.side], ['Rollover', rating.rollover]] as const).map(([label, value]) => (
+                    <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="flex items-center gap-1 font-medium">{/^\d$/.test(value) ? <>{value} of 5 <Star className="h-4 w-4 fill-current text-car-amber" aria-hidden="true" /></> : value}</dd></div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
+        )}
+        {complaints.isSuccess && <p className="mt-4 text-muted-foreground">Owners have filed <strong className="text-foreground">{complaints.data.toLocaleString('en-US')}</strong> {complaints.data === 1 ? 'complaint' : 'complaints'} with NHTSA about this model year.</p>}
+      </section>
+    </div>
+  );
+}
+
+function ShopsTab({ vehicle, vin }: { vehicle: Vehicle; vin: string | null }) {
+  const [zip, setZip] = useState('');
+  const fuel = useQuery({ queryKey: ['car-vin', vin], queryFn: () => decodeVin(vin!), enabled: Boolean(vin), staleTime: Infinity });
+  const fuelType = fuel.data?.FuelTypePrimary;
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <section aria-labelledby="shops-heading" className={card}>
+        <h2 id="shops-heading" className="text-xl font-semibold">Repair shops near you</h2>
+        <div className="mt-3 space-y-2">
+          <Label htmlFor="car-zip">ZIP code</Label>
+          <Input id="car-zip" value={zip} onChange={event => setZip(event.target.value.replace(/\D/g, '').slice(0, 5))} inputMode="numeric" placeholder="90210" className="min-h-11" />
+        </div>
+        {isValidZip(zip) ? (
+          <ul className="mt-4 space-y-3">{shopFinderLinks(zip).map(link => <li key={link.name}><Out href={link.url}>{link.name}</Out></li>)}</ul>
+        ) : (
+          <p className="mt-3 text-sm text-muted-foreground">Enter a 5-digit ZIP code to open shop finders for your area.</p>
+        )}
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Look for ASE-certified technicians and a written estimate before work starts.</p>
+      </section>
+
+      <section aria-labelledby="gas-heading" className={card}>
+        <h2 id="gas-heading" className="flex items-center gap-2 text-xl font-semibold"><Fuel className="h-5 w-5 text-car-amber" aria-hidden="true" /> Gas</h2>
+        {fuelType && <p className="mt-3">NHTSA lists this car's fuel as <strong>{fuelType}</strong>.</p>}
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">The octane your {vehicle.make} {vehicle.model} needs is printed inside the fuel door and in the owner's manual. If it says premium is required, use premium. If it says regular, higher octane adds cost with no benefit.</p>
+        <p className="mt-3 text-sm"><Out href="https://www.fueleconomy.gov/feg/findacar.shtml">Official MPG at FuelEconomy.gov</Out></p>
+      </section>
+
+      <section aria-labelledby="insurance-heading" className={card}>
+        <h2 id="insurance-heading" className="text-xl font-semibold">Car insurance</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Rates for the same car differ widely between companies, so compare at least three quotes. Discounts to ask for:</p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">{INSURANCE_DISCOUNTS.map(discount => <li key={discount}>{discount}</li>)}</ul>
+        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">{INSURERS.map(insurer => <li key={insurer.name}><Out href={insurer.url}>{insurer.name}</Out></li>)}</ul>
+      </section>
+    </div>
+  );
+}
+
+const TAB_LABELS = { repair: 'Repair', fluids: 'Fluids', tires: 'Tires & Maintenance', safety: 'Safety & Recalls', shops: 'Shops, Gas & Insurance' } as const;
+
+export default function CarVehicleGuide() {
+  const params = useParams();
+  const [search, setSearch] = useSearchParams();
+  const vehicle = parseVehicleParams(params.year, params.make, params.model);
+  const tab = parseCarTab(search.get('tab'));
+  const rawVin = search.get('vin');
+  const vin = rawVin && isValidVin(rawVin) ? normalizeVin(rawVin) : null;
+  const name = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : '';
+
+  usePageSEO({
+    title: vehicle ? `${name}: Recalls, Fluids, Tires and Repair Help | CarVehicleInfo` : 'Vehicle not found | CarVehicleInfo',
+    description: vehicle ? `Official NHTSA recalls and safety ratings for the ${name}, plus fluid and tire guidance, parts and tire stores, repair shops and repair videos.` : undefined,
+    path: vehicle ? `${CAR_BASE_PATH}/${params.year}/${params.make}/${params.model}` : CAR_BASE_PATH,
+  });
+
+  return (
+    <main className="car-page min-h-screen bg-background px-5 py-6 sm:px-10">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 border-b border-border pb-5">
+        <Link to={CAR_BASE_PATH} className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> CarVehicleInfo</Link>
+        <Link to="/" className="text-sm font-semibold text-muted-foreground hover:text-foreground">MiyTube</Link>
+      </header>
+      <div className="mx-auto max-w-6xl py-8">
+        {!vehicle ? (
+          <section className="py-16 text-center">
+            <h1 className="text-3xl font-bold">Vehicle not found</h1>
+            <p className="mt-3 text-muted-foreground">That address does not match a vehicle from 1990 or later.</p>
+            <Button asChild className="mt-6 min-h-12"><Link to={CAR_BASE_PATH}>Look up a vehicle</Link></Button>
+          </section>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-widest text-primary">Vehicle guide</p>
+                <h1 className="mt-1 text-3xl font-bold sm:text-4xl">{name}</h1>
+              </div>
+              <Button variant="outline" asChild className="min-h-11"><Link to={CAR_BASE_PATH}>Change vehicle</Link></Button>
+            </div>
+            {vin && <VinSpecs vin={vin} />}
+            <Tabs value={tab} onValueChange={value => setSearch(prev => { const next = new URLSearchParams(prev); next.set('tab', value); return next; }, { replace: true })} className="mt-8">
+              <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+                {(Object.keys(TAB_LABELS) as (keyof typeof TAB_LABELS)[]).map(id => <TabsTrigger key={id} value={id} className="min-h-10">{TAB_LABELS[id]}</TabsTrigger>)}
+              </TabsList>
+              <TabsContent value="repair" className="mt-6"><RepairTab vehicle={vehicle} /></TabsContent>
+              <TabsContent value="fluids" className="mt-6"><FluidsTab vehicle={vehicle} /></TabsContent>
+              <TabsContent value="tires" className="mt-6"><TiresTab vehicle={vehicle} /></TabsContent>
+              <TabsContent value="safety" className="mt-6"><SafetyTab vehicle={vehicle} /></TabsContent>
+              <TabsContent value="shops" className="mt-6"><ShopsTab vehicle={vehicle} vin={vin} /></TabsContent>
+            </Tabs>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

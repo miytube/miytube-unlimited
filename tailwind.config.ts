@@ -33,6 +33,10 @@ export default {
 					'coral-soft': 'hsl(var(--thinking-coral-soft))',
 					'gold-soft': 'hsl(var(--thinking-gold-soft))',
 				},
+				car: {
+					emerald: 'hsl(var(--car-emerald))',
+					amber: 'hsl(var(--car-amber))',
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

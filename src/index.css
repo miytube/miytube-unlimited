@@ -166,6 +166,32 @@
 }
 
 @layer components {
+  /* CarVehicleInfo: always-dark slate garage look, amber actions, emerald "good" states. */
+  .car-page {
+    --background: 215 28% 9%;
+    --foreground: 210 30% 96%;
+    --card: 215 25% 13%;
+    --card-foreground: 210 30% 96%;
+    --popover: 215 25% 13%;
+    --popover-foreground: 210 30% 96%;
+    --primary: 38 92% 50%;
+    --primary-foreground: 215 30% 8%;
+    --secondary: 215 20% 19%;
+    --secondary-foreground: 210 30% 96%;
+    --muted: 215 20% 18%;
+    --muted-foreground: 215 16% 74%;
+    --accent: 215 20% 23%;
+    --accent-foreground: 210 30% 96%;
+    --destructive: 0 80% 66%;
+    --destructive-foreground: 215 30% 8%;
+    --border: 215 18% 26%;
+    --input: 215 18% 32%;
+    --ring: 38 92% 50%;
+    --car-emerald: 152 62% 55%;
+    --car-amber: 38 92% 60%;
+    color: hsl(var(--foreground));
+  }
+
   .thinking-page {
     --primary: 174 78% 25%;
     --primary-foreground: 0 0% 100%;

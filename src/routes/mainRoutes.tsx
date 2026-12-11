@@ -28,6 +28,8 @@ import NewsAndPolitics from "@/pages/NewsAndPolitics";
 import TalkAtCha from "@/pages/TalkAtCha";
 import TheRoom from "@/pages/TheRoom";
 import IBeThinking from "@/pages/IBeThinking";
+import CarVehicleInfo from "@/pages/CarVehicleInfo";
+import CarVehicleGuide from "@/pages/CarVehicleGuide";
 import AvatarStudio from "@/pages/AvatarStudio";
 import MiyTubeShop from "@/pages/MiyTubeShop";
 import GameRoom from "@/pages/GameRoom";
@@ -263,6 +265,11 @@ export const mainRoutes = [
   <Route key="the-room" path="/the-room" element={<TheRoom />} />,
   <Route key="i-be-thinking" path="/i-be-thinking" element={<IBeThinking />} />,
   <Route key="theroom" path="/theroom" element={<TheRoom />} />,
+
+  // CarVehicleInfo — vehicle lookup and guide
+  <Route key="car-vehicle-info" path="/car-vehicle-info" element={<CarVehicleInfo />} />,
+  <Route key="car-vehicle-guide" path="/car-vehicle-info/:year/:make/:model" element={<CarVehicleGuide />} />,
+  <Route key="carvehicleinfo" path="/carvehicleinfo" element={<Navigate to="/car-vehicle-info" replace />} />,
 
   // Avatar Studio — MiyTube Passport characters
   <Route key="avatar-studio" path="/avatar" element={<AvatarStudio />} />,

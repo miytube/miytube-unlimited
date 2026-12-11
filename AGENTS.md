@@ -33,3 +33,4 @@
 - Room handoffs validate query data; paid avatars require a click to avoid link-triggered charges.
 - Sidebar groups live in sidebarSections.ts and saved pages attach via src/lib/sidebarAttachment.ts; the sidebar, Swimming page, Create Page and sidebar search all read them, so no screen places a page another misses.
 - Upload and Edit Video read categories only from useVideoCategoryChoices; its Category list holds main parents only, and watch pages appear only as subcategories of their exact parent, so no category is empty or flooded.
+- CarVehicleInfo is browser-only: src/lib/carVehicleApi.ts reads NHTSA directly (a 400 with a zero count means "nothing on file"), and src/lib/carVehicleInfo.ts holds the address, VIN and store-link rules; why: no backend cost, and store lists and links stay in one tested place.
