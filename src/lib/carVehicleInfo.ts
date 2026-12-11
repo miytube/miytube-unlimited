@@ -13,10 +13,13 @@ export const CAR_MAKES = [
   'Suzuki', 'Tesla', 'Toyota', 'Volkswagen', 'Volvo',
 ] as const;
 
-export const CAR_TABS = ['repair', 'fluids', 'tires', 'safety', 'shops'] as const;
+export const CAR_TABS = ['specs', 'fluids', 'repair', 'tires', 'safety', 'shops'] as const;
 export type CarTab = (typeof CAR_TABS)[number];
-export const parseCarTab = (value: string | null): CarTab =>
-  (CAR_TABS as readonly string[]).includes(value ?? '') ? (value as CarTab) : 'repair';
+const isCarTab = (value: string | null | undefined): value is CarTab => (CAR_TABS as readonly string[]).includes(value ?? '');
+/** An unknown or missing tab opens `fallback`. */
+export const parseCarTab = (value: string | null, fallback: CarTab = 'repair'): CarTab => (isCarTab(value) ? value : fallback);
+/** The topic a visitor picked on the lookup page, or null when none is picked. */
+export const parseCarTopic = (value: string | null): CarTab | null => (isCarTab(value) ? value : null);
 
 export interface Vehicle { year: number; make: string; model: string; }
 
@@ -35,9 +38,11 @@ export const displayMake = (make: string): string => {
   return make.trim().toLowerCase().replace(/(^|[\s-])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
 };
 
-export const vehiclePath = ({ year, make, model }: Vehicle, vin?: string): string => {
+/** The guide address for a vehicle; `tab` opens the guide on that topic. */
+export const vehiclePath = ({ year, make, model }: Vehicle, vin?: string, tab?: CarTab | null): string => {
   const path = `${CAR_BASE_PATH}/${year}/${encodeURIComponent(make.trim().toLowerCase())}/${encodeURIComponent(model.trim())}`;
-  return vin && isValidVin(vin) ? `${path}?vin=${normalizeVin(vin)}` : path;
+  const query = [vin && isValidVin(vin) ? `vin=${normalizeVin(vin)}` : '', tab ? `tab=${tab}` : ''].filter(Boolean).join('&');
+  return query ? `${path}?${query}` : path;
 };
 
 /** Validates the address parts; null means the page should show its not-found state. */

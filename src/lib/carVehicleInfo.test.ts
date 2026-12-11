@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PARTS_RETAILERS, TIRE_RETAILERS, carYears, displayMake, formatRecallDate, isValidVin, isValidZip,
-  parseCarTab, parseVehicleParams, pickRepairVideos, uniqueModelNames, vehiclePath,
+  parseCarTab, parseCarTopic, parseVehicleParams, pickRepairVideos, uniqueModelNames, vehiclePath,
 } from './carVehicleInfo';
 
 const m45 = { year: 2007, make: 'Infiniti', model: 'M45' };
@@ -72,9 +72,20 @@ describe('CarVehicleInfo rules', () => {
     assert.deepEqual(pickRepairVideos(videos, { year: 2020, make: 'Kia', model: 'Soul' }), { videos, matched: false });
   });
 
-  test('falls back to the first tab and checks ZIP codes', () => {
+  test('opens the guide on the topic the visitor picked', () => {
+    assert.equal(vehiclePath(m45, undefined, 'fluids'), '/car-vehicle-info/2007/infiniti/M45?tab=fluids');
+    assert.equal(vehiclePath(m45, 'JNKBY01E07M401643', 'shops'), '/car-vehicle-info/2007/infiniti/M45?vin=JNKBY01E07M401643&tab=shops');
+    assert.equal(vehiclePath(m45, undefined, null), '/car-vehicle-info/2007/infiniti/M45');
+    for (const topic of ['specs', 'fluids', 'repair', 'shops']) assert.equal(parseCarTopic(topic), topic);
+    assert.equal(parseCarTopic('nope'), null);
+    assert.equal(parseCarTopic(null), null);
+  });
+
+  test('falls back to the default tab and checks ZIP codes', () => {
     assert.equal(parseCarTab('tires'), 'tires');
+    assert.equal(parseCarTab('specs'), 'specs');
     assert.equal(parseCarTab('nope'), 'repair');
+    assert.equal(parseCarTab(null, 'specs'), 'specs');
     assert.equal(isValidZip('90210'), true);
     assert.equal(isValidZip('9021'), false);
   });

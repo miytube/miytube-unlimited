@@ -166,30 +166,73 @@
 }
 
 @layer components {
-  /* CarVehicleInfo: always-dark slate garage look, amber actions, emerald "good" states. */
+  /* CarVehicleInfo: always-dark night-garage look, amber actions, emerald "good" states. */
   .car-page {
-    --background: 215 28% 9%;
-    --foreground: 210 30% 96%;
-    --card: 215 25% 13%;
-    --card-foreground: 210 30% 96%;
-    --popover: 215 25% 13%;
-    --popover-foreground: 210 30% 96%;
-    --primary: 38 92% 50%;
-    --primary-foreground: 215 30% 8%;
-    --secondary: 215 20% 19%;
-    --secondary-foreground: 210 30% 96%;
-    --muted: 215 20% 18%;
-    --muted-foreground: 215 16% 74%;
-    --accent: 215 20% 23%;
-    --accent-foreground: 210 30% 96%;
+    --background: 222 39% 6%;
+    --foreground: 210 30% 97%;
+    --card: 222 32% 9%;
+    --card-foreground: 210 30% 97%;
+    --popover: 222 32% 10%;
+    --popover-foreground: 210 30% 97%;
+    --primary: 40 96% 56%;
+    --primary-foreground: 222 40% 7%;
+    --secondary: 222 24% 15%;
+    --secondary-foreground: 210 30% 97%;
+    --muted: 222 24% 14%;
+    --muted-foreground: 216 18% 74%;
+    --accent: 222 24% 18%;
+    --accent-foreground: 210 30% 97%;
     --destructive: 0 80% 66%;
-    --destructive-foreground: 215 30% 8%;
-    --border: 215 18% 26%;
-    --input: 215 18% 32%;
-    --ring: 38 92% 50%;
+    --destructive-foreground: 222 40% 7%;
+    --border: 220 22% 20%;
+    --input: 220 22% 24%;
+    --ring: 40 96% 56%;
     --car-emerald: 152 62% 55%;
-    --car-amber: 38 92% 60%;
+    --car-amber: 40 96% 60%;
     color: hsl(var(--foreground));
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Fades the garage photo into the page so the headline and finder stay readable. */
+  .car-hero-fade {
+    background:
+      linear-gradient(90deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.92) 30%, hsl(var(--background) / 0.35) 58%, transparent 80%),
+      linear-gradient(0deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.6) 22%, transparent 50%);
+  }
+
+  /* The photo dissolves at its lower and left edges instead of ending in a hard line. */
+  .car-hero-photo {
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  }
+
+  .car-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: hsl(var(--primary));
+  }
+
+  .car-panel {
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.75rem;
+    background: hsl(var(--card) / 0.92);
+  }
+
+  .car-topic {
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.75rem;
+    background: hsl(var(--card));
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .car-topic:hover,
+  .car-topic[aria-pressed='true'] {
+    border-color: hsl(var(--primary));
+  }
+  .car-topic:hover { transform: translateY(-2px); }
+  @media (prefers-reduced-motion: reduce) {
+    .car-topic, .car-topic:hover { transition: none; transform: none; }
   }
 
   .thinking-page {

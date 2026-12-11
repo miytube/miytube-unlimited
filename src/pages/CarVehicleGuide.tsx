@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { VideoCard } from '@/components/VideoCard';
 import { RetailerMenu } from '@/components/car/RetailerMenu';
+import { CarPageHead } from '@/components/car/CarPageHead';
 import { useUploadedVideos } from '@/context/UploadedVideosContext';
 import { usePageSEO } from '@/hooks/usePageSEO';
 import { filterVideosByCategory } from '@/utils/videoFiltering';
@@ -34,8 +35,8 @@ const Out = ({ href, children }: { href: string; children: React.ReactNode }) =>
 
 function VinSpecs({ vin }: { vin: string }) {
   const decoded = useQuery({ queryKey: ['car-vin', vin], queryFn: () => decodeVin(vin), staleTime: Infinity });
-  if (decoded.isLoading) return <p className="mt-6 text-muted-foreground">Decoding VIN…</p>;
-  if (decoded.isError) return <p role="alert" className="mt-6 text-destructive">The NHTSA VIN service did not respond, so VIN details are not shown.</p>;
+  if (decoded.isLoading) return <p className="text-muted-foreground">Decoding VIN…</p>;
+  if (decoded.isError) return <p role="alert" className="text-destructive">The NHTSA VIN service did not respond, so VIN details are not shown.</p>;
   const row = decoded.data ?? {};
   const rows: [string, string][] = ([
     ['Trim', [row.Series, row.Trim].filter(Boolean).join(' ')],
@@ -48,12 +49,38 @@ function VinSpecs({ vin }: { vin: string }) {
     ['Built in', [row.PlantCity, row.PlantCountry].filter(Boolean).join(', ')],
   ] as [string, string | undefined][]).filter((entry): entry is [string, string] => Boolean(entry[1]));
   return (
-    <section aria-label="VIN details" className={`${card} mt-6`}>
+    <section aria-label="VIN details" className={card}>
       <h2 className="font-semibold">Decoded from VIN <span className="font-mono text-muted-foreground">{vin}</span></h2>
       <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
         {rows.map(([label, value]) => (<div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>))}
       </dl>
       <p className="mt-3 text-sm text-muted-foreground">Source: NHTSA. Details the maker did not report to NHTSA are left out.</p>
+    </section>
+  );
+}
+
+function SpecsTab({ vehicle, vin, onVin }: { vehicle: Vehicle; vin: string | null; onVin: (vin: string) => void }) {
+  const [entry, setEntry] = useState('');
+  const [error, setError] = useState('');
+  if (vin) return <VinSpecs vin={vin} />;
+  return (
+    <section aria-labelledby="specs-heading" className={card}>
+      <h2 id="specs-heading" className="text-xl font-semibold">Specs for your exact car</h2>
+      <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">Engine, drivetrain and body details differ between trims of the {vehicle.year} {vehicle.make} {vehicle.model}, so they are read from your VIN. Enter it to see what NHTSA has on file for your car.</p>
+      <form className="mt-4 grid max-w-2xl gap-3 sm:grid-cols-[1fr_auto] sm:items-end" onSubmit={event => {
+        event.preventDefault();
+        if (!isValidVin(entry)) { setError('A VIN has exactly 17 letters and numbers, and never uses I, O or Q.'); return; }
+        setError('');
+        onVin(normalizeVin(entry));
+      }}>
+        <div className="space-y-2">
+          <Label htmlFor="specs-vin">17-character VIN</Label>
+          <Input id="specs-vin" value={entry} onChange={event => setEntry(event.target.value)} maxLength={20} autoComplete="off" spellCheck={false}
+            placeholder="Found on the driver's door jamb or dashboard" className="min-h-11 font-mono uppercase tracking-wider placeholder:font-sans placeholder:normal-case placeholder:tracking-normal" />
+        </div>
+        <Button type="submit" className="min-h-11">Show my specs</Button>
+        {error && <p role="alert" className="text-destructive sm:col-span-2">{error}</p>}
+      </form>
     </section>
   );
 }
@@ -235,15 +262,17 @@ function ShopsTab({ vehicle, vin }: { vehicle: Vehicle; vin: string | null }) {
   );
 }
 
-const TAB_LABELS = { repair: 'Repair', fluids: 'Fluids', tires: 'Tires & Maintenance', safety: 'Safety & Recalls', shops: 'Shops, Gas & Insurance' } as const;
+const TAB_LABELS = { specs: 'Specs', fluids: 'Fluids', repair: 'Repairs', tires: 'Tires & Maintenance', safety: 'Safety & Recalls', shops: 'Shops & Insurance' } as const;
 
 export default function CarVehicleGuide() {
   const params = useParams();
   const [search, setSearch] = useSearchParams();
   const vehicle = parseVehicleParams(params.year, params.make, params.model);
-  const tab = parseCarTab(search.get('tab'));
   const rawVin = search.get('vin');
   const vin = rawVin && isValidVin(rawVin) ? normalizeVin(rawVin) : null;
+  // A VIN lookup opens on that car's specs; a plain lookup opens on repairs.
+  const tab = parseCarTab(search.get('tab'), vin ? 'specs' : 'repair');
+  const setParam = (key: string, value: string) => setSearch(prev => { const next = new URLSearchParams(prev); next.set(key, value); return next; }, { replace: true });
   const name = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : '';
 
   usePageSEO({
@@ -254,6 +283,7 @@ export default function CarVehicleGuide() {
 
   return (
     <main className="car-page min-h-screen bg-background px-5 py-6 sm:px-10">
+      <CarPageHead />
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 border-b border-border pb-5">
         <Link to={CAR_BASE_PATH} className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> CarVehicleInfo</Link>
         <Link to="/" className="text-sm font-semibold text-muted-foreground hover:text-foreground">MiyTube</Link>
@@ -269,18 +299,18 @@ export default function CarVehicleGuide() {
           <>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-widest text-primary">Vehicle guide</p>
-                <h1 className="mt-1 text-3xl font-bold sm:text-4xl">{name}</h1>
+                <p className="car-eyebrow">Vehicle guide</p>
+                <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">{name}</h1>
               </div>
               <Button variant="outline" asChild className="min-h-11"><Link to={CAR_BASE_PATH}>Change vehicle</Link></Button>
             </div>
-            {vin && <VinSpecs vin={vin} />}
-            <Tabs value={tab} onValueChange={value => setSearch(prev => { const next = new URLSearchParams(prev); next.set('tab', value); return next; }, { replace: true })} className="mt-8">
+            <Tabs value={tab} onValueChange={value => setParam('tab', value)} className="mt-8">
               <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
                 {(Object.keys(TAB_LABELS) as (keyof typeof TAB_LABELS)[]).map(id => <TabsTrigger key={id} value={id} className="min-h-10">{TAB_LABELS[id]}</TabsTrigger>)}
               </TabsList>
-              <TabsContent value="repair" className="mt-6"><RepairTab vehicle={vehicle} /></TabsContent>
+              <TabsContent value="specs" className="mt-6"><SpecsTab vehicle={vehicle} vin={vin} onVin={value => setParam('vin', value)} /></TabsContent>
               <TabsContent value="fluids" className="mt-6"><FluidsTab vehicle={vehicle} /></TabsContent>
+              <TabsContent value="repair" className="mt-6"><RepairTab vehicle={vehicle} /></TabsContent>
               <TabsContent value="tires" className="mt-6"><TiresTab vehicle={vehicle} /></TabsContent>
               <TabsContent value="safety" className="mt-6"><SafetyTab vehicle={vehicle} /></TabsContent>
               <TabsContent value="shops" className="mt-6"><ShopsTab vehicle={vehicle} vin={vin} /></TabsContent>
