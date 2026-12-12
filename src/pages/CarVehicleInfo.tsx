@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CarPageHead } from '@/components/car/CarPageHead';
+import { CodeSearch } from '@/components/car/CodeSearch';
 import { usePageSEO } from '@/hooks/usePageSEO';
 import { CAR_MAKES, carYears, isValidVin, normalizeVin, parseCarTopic, vehiclePath, type CarTab } from '@/lib/carVehicleInfo';
 import { decodeVin, fetchModels } from '@/lib/carVehicleApi';
@@ -213,6 +214,18 @@ export default function CarVehicleInfo() {
           ))}
         </ul>
         <p className="mt-8 text-sm text-muted-foreground">Vehicle, recall and safety data comes from the U.S. National Highway Traffic Safety Administration (NHTSA).</p>
+      </section>
+
+      <section aria-labelledby="car-codes" className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
+        <div className="car-panel p-5 sm:p-7">
+          <p className="car-eyebrow">Check engine light on?</p>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+            <h2 id="car-codes" className="text-2xl font-extrabold tracking-tight sm:text-3xl">Check Engine Codes</h2>
+            <Link to="/codes" className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary">Open the code decoder <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+          </div>
+          <p className="mb-5 mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">Type the code from your scanner to see what it means, how serious it is and whether you can fix it yourself{year && make && model ? `, written for your ${year} ${make} ${model}` : ''}.</p>
+          <CodeSearch id="car-codes-search" hidePicker vehicle={year && make && model ? { year: Number(year), make, model } : null} />
+        </div>
       </section>
     </main>
   );

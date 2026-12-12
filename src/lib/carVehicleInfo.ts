@@ -3,6 +3,8 @@
 export const CAR_MIN_YEAR = 1990;
 export const CAR_MAX_YEAR = 2027;
 export const CAR_BASE_PATH = '/car-vehicle-info';
+/** Every category a car repair video can be saved under, current and legacy. */
+export const CAR_REPAIR_CATEGORIES = ['car-repairs', 'cars-repairs', 'cars-repairs-major', 'cars-repairs-minor', 'cars-repairs-hacks', 'cars-repairs-maintenance'];
 
 export const CAR_MAKES = [
   'Acura', 'Alfa Romeo', 'Aston Martin', 'Audi', 'Bentley', 'BMW', 'Buick', 'Cadillac', 'Chevrolet', 'Chrysler',

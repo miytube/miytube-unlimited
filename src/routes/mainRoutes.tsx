@@ -30,6 +30,8 @@ import TheRoom from "@/pages/TheRoom";
 import IBeThinking from "@/pages/IBeThinking";
 import CarVehicleInfo from "@/pages/CarVehicleInfo";
 import CarVehicleGuide from "@/pages/CarVehicleGuide";
+import ObdCodes from "@/pages/ObdCodes";
+import ObdCodeReport from "@/pages/ObdCodeReport";
 import AvatarStudio from "@/pages/AvatarStudio";
 import MiyTubeShop from "@/pages/MiyTubeShop";
 import GameRoom from "@/pages/GameRoom";
@@ -270,6 +272,11 @@ export const mainRoutes = [
   <Route key="car-vehicle-info" path="/car-vehicle-info" element={<CarVehicleInfo />} />,
   <Route key="car-vehicle-guide" path="/car-vehicle-info/:year/:make/:model" element={<CarVehicleGuide />} />,
   <Route key="carvehicleinfo" path="/carvehicleinfo" element={<Navigate to="/car-vehicle-info" replace />} />,
+
+  // Check Engine Codes — OBD-II trouble code decoder
+  <Route key="obd-codes" path="/codes" element={<ObdCodes />} />,
+  <Route key="obd-code" path="/codes/:code" element={<ObdCodeReport />} />,
+  <Route key="obd-code-vehicle" path="/codes/:code/:vehicle" element={<ObdCodeReport />} />,
 
   // Avatar Studio — MiyTube Passport characters
   <Route key="avatar-studio" path="/avatar" element={<AvatarStudio />} />,

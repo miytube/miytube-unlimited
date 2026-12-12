@@ -34,3 +34,4 @@
 - Sidebar groups live in sidebarSections.ts and saved pages attach via src/lib/sidebarAttachment.ts; the sidebar, Swimming page, Create Page and sidebar search all read them, so no screen places a page another misses.
 - Upload and Edit Video read categories only from useVideoCategoryChoices; its Category list holds main parents only, and watch pages appear only as subcategories of their exact parent, so no category is empty or flooded.
 - CarVehicleInfo is browser-only: carVehicleApi.ts reads NHTSA (400 with zero count = nothing on file); carVehicleInfo.ts holds address, VIN and store-link rules. Why: no backend cost, one tested place.
+- Check Engine Codes: browser reads obd_codes_cache; only obd-code-lookup writes it, one AI call per code and NHTSA-confirmed vehicle; rules in _shared/obdCodes.ts. Why: each report is paid for once.

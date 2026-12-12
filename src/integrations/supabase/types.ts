@@ -1498,6 +1498,64 @@ export type Database = {
         }
         Relationships: []
       }
+      obd_codes_cache: {
+        Row: {
+          code: string
+          common_causes: NonNullable<Json>
+          created_at: string
+          diagnostic_steps_markdown: string | null
+          diy_difficulty: number | null
+          estimated_diy_cost: string | null
+          estimated_shop_cost: string | null
+          id: string
+          miytube_search_tag: string | null
+          repair_component: string | null
+          requires_certified_shop: boolean
+          severity: string
+          shop_verdict_reason: string | null
+          title: string
+          vehicle_label: string | null
+          vehicle_slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          common_causes?: NonNullable<Json>
+          created_at?: string
+          diagnostic_steps_markdown?: string | null
+          diy_difficulty?: number | null
+          estimated_diy_cost?: string | null
+          estimated_shop_cost?: string | null
+          id?: string
+          miytube_search_tag?: string | null
+          repair_component?: string | null
+          requires_certified_shop?: boolean
+          severity: string
+          shop_verdict_reason?: string | null
+          title: string
+          vehicle_label?: string | null
+          vehicle_slug?: string
+        }
+        Update: {
+          code?: string
+          common_causes?: NonNullable<Json>
+          created_at?: string
+          diagnostic_steps_markdown?: string | null
+          diy_difficulty?: number | null
+          estimated_diy_cost?: string | null
+          estimated_shop_cost?: string | null
+          id?: string
+          miytube_search_tag?: string | null
+          repair_component?: string | null
+          requires_certified_shop?: boolean
+          severity?: string
+          shop_verdict_reason?: string | null
+          title?: string
+          vehicle_label?: string | null
+          vehicle_slug?: string
+        }
+        Relationships: []
+      }
       page_views: {
         Row: {
           created_at: string

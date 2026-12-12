@@ -15,12 +15,11 @@ import { usePageSEO } from '@/hooks/usePageSEO';
 import { filterVideosByCategory } from '@/utils/videoFiltering';
 import { FLUIDS, INSURANCE_DISCOUNTS, INSURERS, MAINTENANCE, REPAIR_JOBS, VERDICT_LABEL, type RepairVerdict } from '@/data/carGuide';
 import {
-  CAR_BASE_PATH, PARTS_RETAILERS, TIRE_RETAILERS, formatRecallDate, isValidVin, isValidZip, normalizeVin,
+  CAR_BASE_PATH, CAR_REPAIR_CATEGORIES, PARTS_RETAILERS, TIRE_RETAILERS, formatRecallDate, isValidVin, isValidZip, normalizeVin,
   parseCarTab, parseVehicleParams, pickRepairVideos, shopFinderLinks, type Vehicle,
 } from '@/lib/carVehicleInfo';
 import { decodeVin, fetchComplaintCount, fetchRecalls, fetchSafetyRatings } from '@/lib/carVehicleApi';
 
-const REPAIR_CATEGORIES = ['car-repairs', 'cars-repairs', 'cars-repairs-major', 'cars-repairs-minor', 'cars-repairs-hacks', 'cars-repairs-maintenance'];
 const verdictClass: Record<RepairVerdict, string> = {
   'diy-easy': 'border-car-emerald/40 text-car-emerald',
   'diy-moderate': 'border-car-amber/40 text-car-amber',
@@ -87,7 +86,7 @@ function SpecsTab({ vehicle, vin, onVin }: { vehicle: Vehicle; vin: string | nul
 
 function RepairTab({ vehicle }: { vehicle: Vehicle }) {
   const { uploadedVideos } = useUploadedVideos();
-  const repairVideos = filterVideosByCategory(uploadedVideos, 'car-repairs', REPAIR_CATEGORIES);
+  const repairVideos = filterVideosByCategory(uploadedVideos, 'car-repairs', CAR_REPAIR_CATEGORIES);
   const picked = pickRepairVideos(repairVideos, vehicle);
   return (
     <div className="space-y-8">
@@ -302,7 +301,10 @@ export default function CarVehicleGuide() {
                 <p className="car-eyebrow">Vehicle guide</p>
                 <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">{name}</h1>
               </div>
-              <Button variant="outline" asChild className="min-h-11"><Link to={CAR_BASE_PATH}>Change vehicle</Link></Button>
+              <div className="flex flex-wrap gap-3">
+                <Button asChild className="min-h-11 font-bold"><Link to={`/codes?year=${vehicle.year}&make=${encodeURIComponent(vehicle.make)}&model=${encodeURIComponent(vehicle.model)}`}>Check Engine Codes</Link></Button>
+                <Button variant="outline" asChild className="min-h-11"><Link to={CAR_BASE_PATH}>Change vehicle</Link></Button>
+              </div>
             </div>
             <Tabs value={tab} onValueChange={value => setParam('tab', value)} className="mt-8">
               <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">

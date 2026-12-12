@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react';
+import { parseUploadTag } from '@/lib/obdCodes';
 
 interface UseVideoMetadataProps {
   defaultTitle?: string;
@@ -16,7 +17,9 @@ export const useVideoMetadata = ({
   const [videoDescription, setVideoDescription] = useState<string>(defaultDescription || '');
   const [selectedCategory, setSelectedCategory] = useState<string>(defaultCategory || '');
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>('');
-  const [tags, setTags] = useState<string[]>([]);
+  // An upload link such as /upload/video?tag=P0420 starts the form with that tag.
+  const [linkTag] = useState(() => parseUploadTag(new URLSearchParams(window.location.search).get('tag')));
+  const [tags, setTags] = useState<string[]>(linkTag ? [linkTag] : []);
 
   // Set default values when props change
   useEffect(() => {
@@ -33,7 +36,7 @@ export const useVideoMetadata = ({
       .slice(0, 3);
     
     if (potentialTags.length > 0) {
-      setTags(potentialTags);
+      setTags(linkTag ? [...new Set([linkTag, ...potentialTags])] : potentialTags);
     }
   };
 
