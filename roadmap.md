@@ -1,3 +1,7 @@
+## CarVehicleInfo standalone
+- [x] Extract vehicle finder, guide and code decoder into a source ZIP with local photo, existing Cloud connection and Coolify Docker configuration; 19 tests, compilation, type check and desktop/phone browser checks passed.
+- [ ] Deploy standalone on Coolify and connect its domain — waiting on owner repository, Coolify access and domain confirmation. Affiliate links, further maintenance work and matching the other project follow deployment.
+
 ## Shared page lists (Swim, Create Page, video forms)
 - [x] Swim sidebar group and Swimming page read one list; Create Page lists the real sidebar groups and marks the rest search-only; Upload and Edit Video share category choices. Three Rome videos corrected to the Women World Swimming Championships page. 11 tests and browser checks passed; frontend awaits publishing.
 
