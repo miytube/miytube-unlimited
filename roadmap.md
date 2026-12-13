@@ -1,4 +1,5 @@
 ## CarVehicleInfo standalone
+- [x] Add AAA Insurance to the car insurance links; standalone delivery prepared for owner upload and redeploy.
 - [x] Added direct collision-shop finders alongside optional Google Maps; 13 tests, desktop/phone checks and a separate CARSTAR tab passed. Matching standalone update prepared; owner upload and Coolify redeploy still required.
 - [x] Added mechanical/collision selection, ZIP search and collapsible accident guide; 13 regression tests and desktop/phone flow checks passed; matching two-file standalone update prepared. Frontend awaits publishing.
 - [ ] Put the collision update into the standalone GitHub repository and redeploy its Coolify app — requires owner upload and redeploy; no direct external repository write connection.

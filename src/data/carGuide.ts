@@ -58,4 +58,5 @@ export const INSURERS = [
   { name: 'Progressive', url: 'https://www.progressive.com/' },
   { name: 'State Farm', url: 'https://www.statefarm.com/' },
   { name: 'Allstate', url: 'https://www.allstate.com/' },
+  { name: 'AAA Insurance', url: 'https://www.aaa.com/AAA/common/zipcodeGateway/index.html?area=insurance' },
 ];
