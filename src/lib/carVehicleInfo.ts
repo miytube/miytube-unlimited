@@ -103,7 +103,12 @@ export const shopFinderLinks = (zip: string, repairType: ShopRepairType = 'mecha
     : `auto repair shop near ${zip.trim()}`;
   const google = { name: 'Google Maps', url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` };
   // Mechanical shop directories are not collision-certification directories.
-  if (repairType === 'collision') return [google];
+  if (repairType === 'collision') return [
+    { name: 'Caliber Collision locations', url: 'https://www.caliber.com/find-a-location' },
+    { name: 'CARSTAR body shops', url: 'https://www.carstar.com/locations/' },
+    { name: 'Gerber Collision & Glass locations', url: 'https://www.gerbercollision.com/locations/all-locations/' },
+    google,
+  ];
   return [google,
   { name: 'AAA Approved Auto Repair', url: 'https://www.aaa.com/autorepair/' },
   { name: 'RepairPal Certified shops', url: 'https://repairpal.com/shops' },

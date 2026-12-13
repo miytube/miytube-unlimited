@@ -298,6 +298,9 @@ function ShopsTab({ vehicle, vin }: { vehicle: Vehicle; vin: string | null }) {
         ) : (
           <p className="mt-3 text-sm text-muted-foreground">Enter a 5-digit ZIP code to open shop finders for your area.</p>
         )}
+        {repairType === 'collision' && isValidZip(zip) && (
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Shop finders open in a new tab. Enter your ZIP code on the shop's website to find nearby locations. If Google is blocked, use one of the direct shop finders above instead.</p>
+        )}
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{repairType === 'collision' ? 'Verify collision-repair credentials, manufacturer approvals and ADAS calibration capability directly with the shop. Get a written estimate before work starts.' : 'Look for ASE-certified technicians and a written estimate before work starts.'}</p>
       </section>
 

@@ -18,9 +18,11 @@ describe('CarVehicleInfo rules', () => {
 
   test('collision searches use the requested certified body-shop query without mechanical directories', () => {
     const links = shopFinderLinks(' 10001 ', 'collision');
-    assert.equal(new URL(links[0].url).searchParams.get('query'), 'certified auto body collision repair shop near 10001');
-    assert.equal(links.length, 1);
-    assert.equal(new URL(links[0].url).searchParams.get('api'), '1');
+    const google = links.find(link => link.name === 'Google Maps')!;
+    assert.equal(new URL(google.url).searchParams.get('query'), 'certified auto body collision repair shop near 10001');
+    assert.equal(new URL(google.url).searchParams.get('api'), '1');
+    assert.deepEqual(links.map(link => link.name), ['Caliber Collision locations', 'CARSTAR body shops', 'Gerber Collision & Glass locations', 'Google Maps']);
+    assert.deepEqual(links.slice(0, 3).map(link => new URL(link.url).hostname), ['www.caliber.com', 'www.carstar.com', 'www.gerbercollision.com']);
   });
 
   test('offers model years 1990 through at least 2026, newest first', () => {
