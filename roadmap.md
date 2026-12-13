@@ -1,4 +1,6 @@
 ## CarVehicleInfo standalone
+- [x] Added mechanical/collision selection, ZIP search and collapsible accident guide; 13 regression tests and desktop/phone flow checks passed; matching two-file standalone update prepared. Frontend awaits publishing.
+- [ ] Put the collision update into the standalone GitHub repository and redeploy its Coolify app — requires owner upload and redeploy; no direct external repository write connection.
 - [x] Extract vehicle finder, guide and code decoder into a source ZIP with local photo, existing Cloud connection and Coolify Docker configuration; 19 tests, compilation, type check and desktop/phone browser checks passed.
 - [ ] Deploy standalone on Coolify and connect its domain — waiting on owner repository, Coolify access and domain confirmation. Affiliate links, further maintenance work and matching the other project follow deployment.
 

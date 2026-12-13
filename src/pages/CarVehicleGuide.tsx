@@ -16,7 +16,7 @@ import { filterVideosByCategory } from '@/utils/videoFiltering';
 import { FLUIDS, INSURANCE_DISCOUNTS, INSURERS, MAINTENANCE, REPAIR_JOBS, VERDICT_LABEL, type RepairVerdict } from '@/data/carGuide';
 import {
   CAR_BASE_PATH, CAR_REPAIR_CATEGORIES, PARTS_RETAILERS, TIRE_RETAILERS, formatRecallDate, isValidVin, isValidZip, normalizeVin,
-  parseCarTab, parseVehicleParams, pickRepairVideos, shopFinderLinks, type Vehicle,
+  parseCarTab, parseVehicleParams, pickRepairVideos, shopFinderLinks, type ShopRepairType, type Vehicle,
 } from '@/lib/carVehicleInfo';
 import { decodeVin, fetchComplaintCount, fetchRecalls, fetchSafetyRatings } from '@/lib/carVehicleApi';
 
@@ -226,22 +226,79 @@ function SafetyTab({ vehicle }: { vehicle: Vehicle }) {
 
 function ShopsTab({ vehicle, vin }: { vehicle: Vehicle; vin: string | null }) {
   const [zip, setZip] = useState('');
+  const [search, setSearch] = useSearchParams();
+  const repairType: ShopRepairType = search.get('repairType') === 'collision' ? 'collision' : 'mechanical';
+  const changeRepairType = (value: ShopRepairType) => setSearch(previous => {
+    const next = new URLSearchParams(previous);
+    next.set('repairType', value);
+    return next;
+  }, { replace: true });
   const fuel = useQuery({ queryKey: ['car-vin', vin], queryFn: () => decodeVin(vin!), enabled: Boolean(vin), staleTime: Infinity });
   const fuelType = fuel.data?.FuelTypePrimary;
   return (
     <div className="grid gap-4 lg:grid-cols-3">
+      <fieldset className="min-w-0 lg:col-span-3">
+        <legend className="mb-2 text-sm font-semibold">Choose your repair type</legend>
+        <div className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border bg-card p-1">
+          {([['mechanical', 'Mechanical Repair'], ['collision', 'Auto Body & Collision']] as const).map(([value, label]) => (
+            <label key={value} className="relative cursor-pointer">
+              <input type="radio" name="car-repair-type" value={value} checked={repairType === value} onChange={() => changeRepairType(value)} className="peer sr-only" />
+              <span className="flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold text-muted-foreground peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">{label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {repairType === 'collision' && (
+        <details className="rounded-lg border border-car-amber/40 bg-car-amber/5 p-5 lg:col-span-3">
+          <summary className="cursor-pointer text-lg font-semibold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">Traffic Accident & Collision Guide</summary>
+          <div className="mt-4 space-y-5 text-sm leading-relaxed">
+            <p className="font-medium">Safety first: check for injuries, call 911 when needed, and move to a safe location when possible. Never enter traffic to take a photo.</p>
+            <div className="grid gap-5 md:grid-cols-3">
+              <section>
+                <h3 className="mb-2 font-semibold">Your choice of repair shop</h3>
+                <p>You can generally choose your own repair shop; an insurer's recommended shop is not your only option. Rules vary by state, and your policy's coverage, deductible and payment limits still apply. Confirm your rights with your state insurance department and request a written estimate.</p>
+              </section>
+              <section>
+                <h3 className="mb-2 font-semibold">What to photograph at the scene</h3>
+                <ul className="list-disc space-y-1 pl-5">
+                  <li>Wide views of the scene and vehicle positions, if safe.</li>
+                  <li>Damage on every involved vehicle, close-up and wide.</li>
+                  <li>License plates, street signs, signals and lane markings.</li>
+                  <li>Skid marks, debris, road conditions and visibility.</li>
+                  <li>Insurance cards and contact details, with permission; keep them private.</li>
+                </ul>
+              </section>
+              <section>
+                <h3 className="mb-2 font-semibold">Ask about ADAS calibration</h3>
+                <p>Advanced driver assistance systems (ADAS) use cameras and radar for features such as automatic emergency braking, lane assistance and blind-spot warnings. An impact or repair can shift sensors even when the car looks fine. Ask the shop to follow your vehicle manufacturer's inspection, scan and calibration procedures and provide documentation before you rely on those features.</p>
+              </section>
+            </div>
+            <p className="text-muted-foreground">General guidance, not legal advice. A search result does not verify a shop's certification. Ask about manufacturer or I-CAR credentials and ADAS capability.</p>
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              <Out href="https://www.insurance.ca.gov/01-consumers/105-type/95-guides/01-auto/hadaccident.cfm">California insurance consumer guide</Out>
+              <Out href="https://exchange.aaa.com/automotive/roadside-assistance/auto-collision-tips/">AAA collision checklist</Out>
+              <Out href="https://www.aaa.com/autorepair/articles/adas-sensor-calibration-increases-repair-costs">AAA ADAS guidance</Out>
+            </div>
+            <Button className="h-auto min-h-11 whitespace-normal" onClick={() => {
+              const insurance = document.getElementById('car-insurance-quotes');
+              insurance?.focus({ preventScroll: true });
+              insurance?.scrollIntoView({ block: 'center' });
+            }}>Compare Car Insurance Quotes</Button>
+          </div>
+        </details>
+      )}
       <section aria-labelledby="shops-heading" className={card}>
-        <h2 id="shops-heading" className="text-xl font-semibold">Repair shops near you</h2>
+        <h2 id="shops-heading" className="text-xl font-semibold">{repairType === 'collision' ? 'Auto body & collision shops near you' : 'Repair shops near you'}</h2>
         <div className="mt-3 space-y-2">
           <Label htmlFor="car-zip">ZIP code</Label>
           <Input id="car-zip" value={zip} onChange={event => setZip(event.target.value.replace(/\D/g, '').slice(0, 5))} inputMode="numeric" placeholder="90210" className="min-h-11" />
         </div>
         {isValidZip(zip) ? (
-          <ul className="mt-4 space-y-3">{shopFinderLinks(zip).map(link => <li key={link.name}><Out href={link.url}>{link.name}</Out></li>)}</ul>
+          <ul className="mt-4 space-y-3">{shopFinderLinks(zip, repairType).map(link => <li key={link.name}><Out href={link.url}>{link.name}</Out></li>)}</ul>
         ) : (
           <p className="mt-3 text-sm text-muted-foreground">Enter a 5-digit ZIP code to open shop finders for your area.</p>
         )}
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Look for ASE-certified technicians and a written estimate before work starts.</p>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{repairType === 'collision' ? 'Verify collision-repair credentials, manufacturer approvals and ADAS calibration capability directly with the shop. Get a written estimate before work starts.' : 'Look for ASE-certified technicians and a written estimate before work starts.'}</p>
       </section>
 
       <section aria-labelledby="gas-heading" className={card}>
@@ -251,7 +308,7 @@ function ShopsTab({ vehicle, vin }: { vehicle: Vehicle; vin: string | null }) {
         <p className="mt-3 text-sm"><Out href="https://www.fueleconomy.gov/feg/findacar.shtml">Official MPG at FuelEconomy.gov</Out></p>
       </section>
 
-      <section aria-labelledby="insurance-heading" className={card}>
+      <section id="car-insurance-quotes" tabIndex={-1} aria-labelledby="insurance-heading" className={`${card} scroll-mt-28 focus:outline-none focus:ring-2 focus:ring-primary`}>
         <h2 id="insurance-heading" className="text-xl font-semibold">Car insurance</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Rates for the same car differ widely between companies, so compare at least three quotes. Discounts to ask for:</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">{INSURANCE_DISCOUNTS.map(discount => <li key={discount}>{discount}</li>)}</ul>

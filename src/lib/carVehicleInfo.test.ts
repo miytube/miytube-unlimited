@@ -3,12 +3,26 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PARTS_RETAILERS, TIRE_RETAILERS, carYears, displayMake, formatRecallDate, isValidVin, isValidZip,
-  parseCarTab, parseCarTopic, parseVehicleParams, pickRepairVideos, uniqueModelNames, vehiclePath,
+  parseCarTab, parseCarTopic, parseVehicleParams, pickRepairVideos, shopFinderLinks, uniqueModelNames, vehiclePath,
 } from './carVehicleInfo';
 
 const m45 = { year: 2007, make: 'Infiniti', model: 'M45' };
 
 describe('CarVehicleInfo rules', () => {
+  test('mechanical searches keep the original ZIP query and shop directories', () => {
+    const links = shopFinderLinks(' 90210 ');
+    assert.equal(new URL(links[0].url).searchParams.get('query'), 'auto repair shop near 90210');
+    assert.deepEqual(links.map(link => link.name), ['Google Maps', 'AAA Approved Auto Repair', 'RepairPal Certified shops']);
+    assert.deepEqual(shopFinderLinks('90210', 'mechanical'), shopFinderLinks('90210'));
+  });
+
+  test('collision searches use the requested certified body-shop query without mechanical directories', () => {
+    const links = shopFinderLinks(' 10001 ', 'collision');
+    assert.equal(new URL(links[0].url).searchParams.get('query'), 'certified auto body collision repair shop near 10001');
+    assert.equal(links.length, 1);
+    assert.equal(new URL(links[0].url).searchParams.get('api'), '1');
+  });
+
   test('offers model years 1990 through at least 2026, newest first', () => {
     const years = carYears();
     assert.equal(years.at(-1), 1990);

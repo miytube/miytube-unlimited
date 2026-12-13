@@ -96,11 +96,19 @@ export const TIRE_RETAILERS: Retailer[] = [
 ];
 
 export const isValidZip = (value: string): boolean => /^\d{5}$/.test(value.trim());
-export const shopFinderLinks = (zip: string) => [
-  { name: 'Google Maps', url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`auto repair shop near ${zip.trim()}`)}` },
+export type ShopRepairType = 'mechanical' | 'collision';
+export const shopFinderLinks = (zip: string, repairType: ShopRepairType = 'mechanical') => {
+  const query = repairType === 'collision'
+    ? `certified auto body collision repair shop near ${zip.trim()}`
+    : `auto repair shop near ${zip.trim()}`;
+  const google = { name: 'Google Maps', url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` };
+  // Mechanical shop directories are not collision-certification directories.
+  if (repairType === 'collision') return [google];
+  return [google,
   { name: 'AAA Approved Auto Repair', url: 'https://www.aaa.com/autorepair/' },
   { name: 'RepairPal Certified shops', url: 'https://repairpal.com/shops' },
-];
+  ];
+};
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const mentions = (title: string, word: string) =>
