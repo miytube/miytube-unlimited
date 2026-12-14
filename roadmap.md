@@ -1,3 +1,6 @@
+## Blog discovery
+- [x] Blog searches all published titles, excerpts and content, with 12 articles per page and shareable search/page links. Six regression tests and real Kobe article, pagination/reload, empty-search, invalid-page and phone checks passed; frontend awaits publishing.
+
 ## CarVehicleInfo standalone
 - [x] Add AAA Insurance to the car insurance links; standalone delivery prepared for owner upload and redeploy.
 - [x] Added direct collision-shop finders alongside optional Google Maps; 13 tests, desktop/phone checks and a separate CARSTAR tab passed. Matching standalone update prepared; owner upload and Coolify redeploy still required.
