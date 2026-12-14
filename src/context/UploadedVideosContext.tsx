@@ -6,6 +6,7 @@ import { toast } from '@/hooks/use-toast';
 import { normalizeCategoryValue } from '@/utils/normalizeCategory';
 import { canonicalizeCategoryAssignment } from '@/utils/categoryAssignment';
 import { getCurrentSiteId } from '@/config/sites';
+import { isWithinShortsDuration } from '@/utils/shortsDuration';
 
 type DuplicateCheckResult = { isDuplicate: false } | { isDuplicate: true; reason: 'session' | 'location' };
 
@@ -1049,11 +1050,11 @@ export const UploadedVideosProvider: React.FC<UploadedVideosProviderProps> = ({ 
     // Get duration first (fast operation)
     const { formatted: duration, seconds: durationSeconds } = await getVideoDuration(file);
 
-    // Enforce Shorts rule: ≤60 seconds. If it's longer, reclassify to 'video'
-    // and preserve any subcategory the user picked. This prevents long videos
-    // from showing up under /shorts.
+    // Enforce Shorts rule: clips must round to ≤60 seconds. If one is longer,
+    // reclassify to 'video' and preserve the user's subcategory. Rounding avoids
+    // rejecting a one-minute clip because of tiny container padding.
     let effectiveCategory = category;
-    if (effectiveCategory === 'shorts' && durationSeconds > 0 && durationSeconds > 60) {
+    if (effectiveCategory === 'shorts' && durationSeconds > 0 && !isWithinShortsDuration(durationSeconds)) {
       console.warn(`Reclassifying long upload (${durationSeconds.toFixed(1)}s) from 'shorts' to 'video': ${title || file.name}`);
       effectiveCategory = 'video';
       toast({

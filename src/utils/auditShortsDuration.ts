@@ -1,6 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-
-const SHORTS_MAX_SECONDS = 60;
+import { isWithinShortsDuration } from '@/utils/shortsDuration';
 const PROBE_TIMEOUT_MS = 8000;
 const STORAGE_KEY = 'miytube_shorts_audit_done_v1';
 
@@ -58,7 +57,7 @@ const formatDuration = (seconds: number): string => {
 /**
  * One-time audit: re-measures the duration of videos in category='shorts'
  * whose stored duration is missing or invalid, and reclassifies any that
- * are longer than 60 seconds to category='video'.
+ * round to more than 60 seconds to category='video'.
  */
 export const auditShortsDurations = async (): Promise<void> => {
   if (typeof window === 'undefined') return;
@@ -78,7 +77,7 @@ export const auditShortsDurations = async (): Promise<void> => {
     for (const v of data) {
       const seconds = parseDurationSeconds(v.duration as string);
       const needsProbe = seconds === null;
-      if (!needsProbe && seconds !== null && seconds <= SHORTS_MAX_SECONDS) continue;
+      if (!needsProbe && seconds !== null && isWithinShortsDuration(seconds)) continue;
 
       let realSeconds = seconds ?? 0;
       const url = (v.cloud_url || v.video_url) as string | null;
@@ -88,7 +87,7 @@ export const auditShortsDurations = async (): Promise<void> => {
       if (realSeconds <= 0) continue; // can't determine — skip
 
       const updates: Record<string, unknown> = { duration: formatDuration(realSeconds) };
-      if (realSeconds > SHORTS_MAX_SECONDS) {
+      if (!isWithinShortsDuration(realSeconds)) {
         updates.category = 'video';
         reclassified++;
       } else if (needsProbe) {

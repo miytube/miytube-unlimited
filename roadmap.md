@@ -1,3 +1,7 @@
+## One-minute Shorts cutoff
+- [x] Moved “I think I amazed myself this year. 🥹” into Shorts while preserving its People — Show Me What You Got subcategory.
+- [x] Uploads and the Shorts audit now share the rounding-tolerant cutoff; six cutoff tests plus the existing upload metadata test passed, and the real 60.000363-second clip renders in both Shorts views without browser errors. Frontend awaits publishing.
+
 ## Stoic Quotes out of Riddles & Puzzles
 - [x] Moved the Stoic Quotes page and its 22 videos to Education (next to Bible Quotes); old address redirects. Riddles pages, new page and Bible Quotes checked in the browser; frontend awaits publishing.
 
