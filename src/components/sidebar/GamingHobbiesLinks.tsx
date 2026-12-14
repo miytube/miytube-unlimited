@@ -44,8 +44,7 @@ export const gamingHobbiesLinks = [
     label: 'Riddles & Puzzles', 
     path: '/riddles',
     subItems: [
-      { id: 'riddles-conundrum', label: 'Conundrums & Puzzles', path: '/riddles/conundrum' },
-      { id: 'riddles-stoic-quotes', label: 'Stoic Quotes', path: '/c/riddles/stoic-quotes' }
+      { id: 'riddles-conundrum', label: 'Conundrums & Puzzles', path: '/riddles/conundrum' }
     ]
   },
   { 

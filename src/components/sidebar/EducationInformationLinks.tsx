@@ -13,6 +13,7 @@ export const educationAndInformationLinks = [
       { id: 'american-history', label: 'American History', path: '/education/american-history' },
       { id: 'biblical-history', label: 'Biblical History', path: '/education/biblical-history' },
       { id: 'bible-quotes', label: 'Bible Quotes', path: '/education/bible-quotes' },
+      { id: 'stoic-quotes', label: 'Stoic Quotes', path: '/c/education/stoic-quotes' },
       { id: 'medicine', label: 'Medicine & Medication', path: '/education/medicine' },
       { id: 'medical', label: 'Medical (Disease)', path: '/education/medical/disease', subItems: [
         { id: 'medical-disease', label: 'Disease (process, treatments)', path: '/education/medical/disease' },

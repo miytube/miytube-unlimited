@@ -1,3 +1,6 @@
+## Stoic Quotes out of Riddles & Puzzles
+- [x] Moved the Stoic Quotes page and its 22 videos to Education (next to Bible Quotes); old address redirects. Riddles pages, new page and Bible Quotes checked in the browser; frontend awaits publishing.
+
 ## DIY repair walkthroughs
 - [x] Attach MiyTube videos to DIY repair cards with exact/fallback matching, real creator attribution, watch/tip links and upload invitations; no AI calls.
 - [x] Twenty repair regression tests and desktop/phone no-match, controlled exact/fallback, creator, 16:9 and error/retry checks passed. Standalone update prepared; actual matched-video playback not tested.
