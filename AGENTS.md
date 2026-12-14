@@ -33,5 +33,5 @@
 - Room handoffs validate query data; paid avatars require a click to avoid link-triggered charges.
 - Sidebar groups live in sidebarSections.ts and saved pages attach via src/lib/sidebarAttachment.ts; the sidebar, Swimming page, Create Page and sidebar search all read them, so no screen places a page another misses.
 - Upload and Edit Video read categories only from useVideoCategoryChoices; its Category list holds main parents only, and watch pages appear only as subcategories of their exact parent, so no category is empty or flooded.
-- CarVehicleInfo is browser-only: carVehicleApi.ts reads NHTSA (400 with zero count = nothing on file); carVehicleInfo.ts holds address, VIN and store-link rules. Why: no backend cost, one tested place.
+- CarVehicleInfo: NHTSA 400/zero count means no record. DIY uses repairWalkthroughApi/repairWalkthroughs: paged public videos, exact then make/repair, local-id links, real profiles. Why: no AI cost or feed cutoff.
 - Check Engine Codes: only obd-code-lookup writes obd_codes_cache, one AI call per code. Why: pay once.

@@ -10,6 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { VideoCard } from '@/components/VideoCard';
 import { RetailerMenu } from '@/components/car/RetailerMenu';
 import { CarPageHead } from '@/components/car/CarPageHead';
+import { RepairWalkthrough } from '@/components/car/RepairWalkthrough';
+import { fetchRepairWalkthroughs } from '@/lib/repairWalkthroughApi';
 import { useUploadedVideos } from '@/context/UploadedVideosContext';
 import { usePageSEO } from '@/hooks/usePageSEO';
 import { filterVideosByCategory } from '@/utils/videoFiltering';
@@ -86,6 +88,7 @@ function SpecsTab({ vehicle, vin, onVin }: { vehicle: Vehicle; vin: string | nul
 
 function RepairTab({ vehicle }: { vehicle: Vehicle }) {
   const { uploadedVideos } = useUploadedVideos();
+  const walkthroughs = useQuery({ queryKey: ['repair-walkthroughs', vehicle.year, vehicle.make, vehicle.model], queryFn: () => fetchRepairWalkthroughs(vehicle), staleTime: 5 * 60 * 1000 });
   const repairVideos = filterVideosByCategory(uploadedVideos, 'car-repairs', CAR_REPAIR_CATEGORIES);
   const picked = pickRepairVideos(repairVideos, vehicle);
   return (
@@ -100,6 +103,7 @@ function RepairTab({ vehicle }: { vehicle: Vehicle }) {
                 <h3 className="font-semibold">{job}</h3>
                 <Badge variant="outline" className={verdictClass[verdict]}>{VERDICT_LABEL[verdict]}</Badge>
               </div>
+              {verdict !== 'shop' && <RepairWalkthrough vehicle={vehicle} repair={job} videos={walkthroughs.data?.videos ?? []} creators={walkthroughs.data?.creators ?? {}} loading={walkthroughs.isPending} failed={walkthroughs.isError} retry={() => void walkthroughs.refetch()} />}
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{why}</p>
             </li>
           ))}

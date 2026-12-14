@@ -1,3 +1,8 @@
+## DIY repair walkthroughs
+- [x] Attach MiyTube videos to DIY repair cards with exact/fallback matching, real creator attribution, watch/tip links and upload invitations; no AI calls.
+- [x] Twenty repair regression tests and desktop/phone no-match, controlled exact/fallback, creator, 16:9 and error/retry checks passed. Standalone update prepared; actual matched-video playback not tested.
+- [ ] Owner to upload standalone DIY update to GitHub and redeploy CarVehicleInfo; MiyTube frontend awaits publishing.
+
 ## Blog discovery
 - [x] Blog searches all published titles, excerpts and content, with 12 articles per page and shareable search/page links. Six regression tests and real Kobe article, pagination/reload, empty-search, invalid-page and phone checks passed; frontend awaits publishing.
 
