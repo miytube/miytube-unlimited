@@ -23,6 +23,17 @@ const CUSTOM_PAGE_CATEGORIES = new Set(sidebarMainCategoryOptions.map((o) => o.s
 
 const CUSTOM_ONLY_CATEGORY_ROUTES = new Set(['soccer-and-football', 'other-sports']);
 
+// These saved watch pages belong to the custom `car-repairs` parent, while
+// their videos retain the legacy `cars-repairs` category value. Keep the
+// stored assignments intact, but generate the address visitors can actually open.
+const CAR_REPAIRS_CUSTOM_SUBCATEGORIES = new Set([
+  'air-filters-cabin-and-engine-replacements',
+  'air-filters-cabin-replacements',
+  'air-filters-engine-replacements',
+  'car-repairs-copart-cars-salvage-totaled-junk',
+  'windshield-wipers-how-to-replacements',
+]);
+
 const knownSidebarSlugs = new Set(sidebarMainCategoryOptions.map((o) => o.slug));
 
 /**
@@ -49,6 +60,13 @@ export const getUploadDestinationRoute = (category?: string, subcategory?: strin
   const cleanSubcategory = canonical.subcategory ? trimSlashes(canonical.subcategory) : (subcategory ? trimSlashes(subcategory) : '');
 
   if (!cleanCategory) return '/';
+
+  if (cleanCategory === 'cars-repairs') {
+    if (!cleanSubcategory) return '/cars/repairs';
+    if (CAR_REPAIRS_CUSTOM_SUBCATEGORIES.has(cleanSubcategory)) {
+      return `/c/car-repairs/${cleanSubcategory}`;
+    }
+  }
 
   // Sports Begins End legends are 3-tier: category -> Legends subcategory ->
   // per-legend watch page. A 2-tier link bounces back to the category hub.

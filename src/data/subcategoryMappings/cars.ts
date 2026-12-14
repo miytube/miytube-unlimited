@@ -28,6 +28,36 @@ export const carsSubcategories: SubcategoryMapping = {
     icon: Wrench,
     parent: { route: '/cars/repairs', name: 'Car Repairs' }
   },
+  '/c/car-repairs/air-filters-engine-replacements': {
+    title: 'Air Filters (engine replacements)',
+    description: 'Step-by-step engine air filter replacement videos',
+    icon: Wrench,
+    parent: { route: '/cars/repairs', name: 'Car Repairs' }
+  },
+  '/c/car-repairs/air-filters-cabin-replacements': {
+    title: 'Air Filters (cabin replacements)',
+    description: 'Step-by-step cabin air filter replacement videos',
+    icon: Wrench,
+    parent: { route: '/cars/repairs', name: 'Car Repairs' }
+  },
+  '/c/car-repairs/air-filters-cabin-and-engine-replacements': {
+    title: 'Air Filters (cabin & engine replacements)',
+    description: 'Combined and general cabin and engine air filter videos',
+    icon: Wrench,
+    parent: { route: '/cars/repairs', name: 'Car Repairs' }
+  },
+  '/c/car-repairs/car-repairs-copart-cars-salvage-totaled-junk': {
+    title: 'Car Repairs (copart cars, salvage, totaled, Junk)',
+    description: 'Copart, salvage, totaled and junk car repair videos',
+    icon: Wrench,
+    parent: { route: '/cars/repairs', name: 'Car Repairs' }
+  },
+  '/c/car-repairs/windshield-wipers-how-to-replacements': {
+    title: 'Windshield Wipers (how to, replacements)',
+    description: 'Windshield wiper replacement and maintenance walkthroughs',
+    icon: Wrench,
+    parent: { route: '/cars/repairs', name: 'Car Repairs' }
+  },
   'cars-drifting': {
     title: 'Car Drifting',
     description: 'Drifting techniques, events, and professional drivers',

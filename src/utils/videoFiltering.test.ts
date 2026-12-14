@@ -6,6 +6,7 @@ import type { UploadedVideo } from '@/context/UploadedVideosContext';
 import { canonicalizeCategoryAssignment, getKnownParentCategoryOptions } from './categoryAssignment';
 import { getSubcategoryOptionsForCategory } from './subcategoryOptions';
 import { getUploadDestinationRoute } from './categoryRoute';
+import { subcategoryMappings } from '@/data/subcategoryMappings';
 import { debateWatchRoute, debateWatchSlug, debateWatchTitle } from '@/data/subcategoryMappings/debate';
 
 const makeVideo = (over: Partial<UploadedVideo> & { id: string }): UploadedVideo =>
@@ -51,6 +52,23 @@ describe('subcategory filtering integrity', () => {
       category: 'debate', subcategory: debateWatchSlug,
     });
     assert.equal(getUploadDestinationRoute('Debate', debateWatchTitle), debateWatchRoute);
+  });
+
+  test('Car Repairs breadcrumbs open every saved custom watchpage with its exact title', () => {
+    const pages = {
+      'air-filters-engine-replacements': 'Air Filters (engine replacements)',
+      'air-filters-cabin-replacements': 'Air Filters (cabin replacements)',
+      'air-filters-cabin-and-engine-replacements': 'Air Filters (cabin & engine replacements)',
+      'car-repairs-copart-cars-salvage-totaled-junk': 'Car Repairs (copart cars, salvage, totaled, Junk)',
+      'windshield-wipers-how-to-replacements': 'Windshield Wipers (how to, replacements)',
+    };
+    for (const [slug, title] of Object.entries(pages)) {
+      const route = `/c/car-repairs/${slug}`;
+      assert.equal(getUploadDestinationRoute('cars-repairs', slug), route);
+      assert.equal(getUploadDestinationRoute('car-repairs', slug), route);
+      assert.equal(subcategoryMappings[route]?.title, title);
+    }
+    assert.equal(getUploadDestinationRoute('cars-repairs'), '/cars/repairs');
   });
 
   test('Debate watchpage only includes its assigned debates, never other politics or sports', () => {
