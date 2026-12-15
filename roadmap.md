@@ -1,4 +1,6 @@
 ## Car Repairs air-filter watchpages
+- [x] Link CarVehicleInfo engine, cabin and wiper cards directly to their separate MiyTube watchpages; 24 tests and all three browser clicks passed, phone link checked, standalone update prepared.
+- [ ] Owner to upload the direct-watchpage update to the standalone GitHub repository and redeploy CarVehicleInfo; MiyTube copy awaits publishing.
 - [x] Add the missing engine-replacement watchpage under Car Repairs and separate 71 engine-only and 7 cabin-only videos from the old combined page.
 - [x] Verified 71 engine-only videos, 7 cabin-only videos and 9 combined/general videos in the database and all three real browser pages; no crossover or page errors.
 

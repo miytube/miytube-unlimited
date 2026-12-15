@@ -1,10 +1,22 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickRepairWalkthrough, type RepairVideo } from './repairWalkthroughs';
+import { pickRepairWalkthrough, repairWatchpageUrl, type RepairVideo } from './repairWalkthroughs';
 
 const car = { year: 2014, make: 'Jaguar', model: 'XF' };
 const video = (title: string, extra: Partial<RepairVideo> = {}): RepairVideo => ({ id: 'uuid', local_id: 'upload-local', title, tags: [], user_id: null, cloud_url: 'https://media.miytube.com/repair.mp4', video_url: null, thumbnail_url: null, is_youtube_embed: false, youtube_video_id: null, ...extra });
 describe('DIY walkthrough matching', () => {
+  test('engine videos open the dedicated engine watchpage', () => {
+    assert.equal(repairWatchpageUrl('Engine air filter'), 'https://miytube.com/c/car-repairs/air-filters-engine-replacements');
+  });
+  test('cabin videos open the separate cabin watchpage', () => {
+    assert.equal(repairWatchpageUrl('Cabin air filter'), 'https://miytube.com/c/car-repairs/air-filters-cabin-replacements');
+  });
+  test('wiper videos open the windshield wiper watchpage', () => {
+    assert.equal(repairWatchpageUrl('Wiper blades'), 'https://miytube.com/c/car-repairs/windshield-wipers-how-to-replacements');
+  });
+  test('unmapped repairs do not invent a watchpage', () => {
+    assert.equal(repairWatchpageUrl('Battery replacement'), null);
+  });
   test('exact year/make/model/repair outranks a newer make-only clip', () => {
     const exact = video('2014 Jaguar XF oil change');
     assert.equal(pickRepairWalkthrough([video('Jaguar oil change'), exact], car, 'Oil and filter change')?.video, exact);

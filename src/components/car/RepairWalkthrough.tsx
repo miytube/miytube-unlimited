@@ -1,5 +1,5 @@
 import type { Vehicle } from '@/lib/carVehicleInfo';
-import { pickRepairWalkthrough, repairVideoSource, repairYouTubeId, type RepairVideo } from '@/lib/repairWalkthroughs';
+import { pickRepairWalkthrough, repairVideoSource, repairYouTubeId, repairWatchpageUrl, type RepairVideo } from '@/lib/repairWalkthroughs';
 
 interface Props {
   vehicle: Vehicle;
@@ -14,10 +14,12 @@ const linkClass = 'inline-flex min-h-11 items-center rounded-md border border-pr
 
 export function RepairWalkthrough({ vehicle, repair, videos, creators, loading, failed, retry }: Props) {
   const match = pickRepairWalkthrough(videos, vehicle, repair);
+  const watchpageUrl = repairWatchpageUrl(repair);
   const name = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   return (
     <section aria-label={`${repair} video walkthrough`} className="mt-4 space-y-3 border-t border-border pt-4">
       <h4 className="text-sm font-semibold">Step-by-Step Video Walkthrough</h4>
+      {watchpageUrl && <a href={watchpageUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>View {repair.toLowerCase()} videos on MiyTube</a>}
       {loading ? <p role="status" className="text-sm text-muted-foreground">Finding MiyTube repair videos…</p> : failed ? (
         <div role="alert" className="text-sm"><p>Repair videos could not load. This does not mean no video exists.</p><button type="button" onClick={retry} className={linkClass}>Retry video search</button></div>
       ) : match ? (
@@ -38,7 +40,7 @@ export function RepairWalkthrough({ vehicle, repair, videos, creators, loading, 
           <p className="text-sm text-muted-foreground">No matching walkthrough yet. Know how to do {repair.toLowerCase()} on a {name}? Mechanics and owners: upload your own repair video to MiyTube.com and earn optional viewer tips.</p>
           <div className="flex flex-wrap gap-2">
             <a href="https://miytube.com/upload" target="_blank" rel="noopener noreferrer" className={linkClass}>Upload your repair video</a>
-            <a href="https://miytube.com/cars/repairs" target="_blank" rel="noopener noreferrer" className={linkClass}>View general how-to videos</a>
+            {!watchpageUrl && <a href="https://miytube.com/cars/repairs" target="_blank" rel="noopener noreferrer" className={linkClass}>View general how-to videos</a>}
           </div>
         </div>
       )}

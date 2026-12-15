@@ -15,6 +15,17 @@ export interface RepairVideo {
 
 const words = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const contains = (text: string, phrase: string) => (` ${words(text)} `).includes(` ${words(phrase)} `);
+const repairWatchpages: Record<string, string> = {
+  'Wiper blades': 'windshield-wipers-how-to-replacements',
+  'Engine air filter': 'air-filters-engine-replacements',
+  'Cabin air filter': 'air-filters-cabin-replacements',
+};
+
+export function repairWatchpageUrl(repair: string): string | null {
+  const slug = repairWatchpages[repair];
+  return slug ? `https://miytube.com/c/car-repairs/${slug}` : null;
+}
+
 const repairTerms: Record<string, string[]> = {
   'Wiper blades': ['wiper blade', 'wiper blades', 'windshield wiper', 'windscreen wiper'],
   'Engine air filter': ['engine air filter', 'air filter replacement', 'replace air filter'],
