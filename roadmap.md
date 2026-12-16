@@ -1,3 +1,7 @@
+## Google video pre-roll
+- [x] Prepare consent-gated, click-started IMA for explicitly rights-cleared native watch videos. Eight safeguard tests pass; real native playback checked on desktop/phone, no unconfigured IMA request, independent review clean. Live ad playback not tested without approved tag.
+- [ ] Activate live ads — requires owner’s approved Google Ad Manager VAST tag, rights-cleared video list, eligible demand and Google-certified consent setup where required. No sample tag used on the site.
+
 ## Car Repairs air-filter watchpages
 - [x] Link CarVehicleInfo engine, cabin and wiper cards directly to their separate MiyTube watchpages; 24 tests and all three browser clicks passed, phone link checked, standalone update prepared.
 - [ ] Owner to upload the direct-watchpage update to the standalone GitHub repository and redeploy CarVehicleInfo; MiyTube copy awaits publishing.

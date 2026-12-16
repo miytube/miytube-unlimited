@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useGooglePreroll } from './useGooglePreroll';
 import { useVideoPlayer } from './useVideoPlayer';
 import { VideoPlayerControls } from './VideoPlayerControls';
 import { getVideoSource } from './videoPlayerUtils';
@@ -10,6 +11,7 @@ interface VideoPlayerProps {
   format?: string;
   videoFile?: File | string; // Can be File object or URL string (http(s) or data:)
   autoPlay?: boolean;
+  adVideoId?: string;
 }
 
 const isUuidLike = (value: string) =>
@@ -37,6 +39,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   format = 'mp4',
   videoFile,
   autoPlay = false,
+  adVideoId,
 }) => {
   const [videoSrc, setVideoSrc] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
@@ -68,6 +71,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     handleMouseMove,
     setControlsVisible,
   } = useVideoPlayer(autoPlay);
+
+  const preroll = useGooglePreroll(videoRef, resolvedSrc, adVideoId);
+  const handlePlayPause = () => {
+    if (!preroll.interceptPlay()) togglePlayPause();
+  };
 
   useEffect(() => {
     setVideoSrc(resolvedSrc);
@@ -138,7 +146,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         ref={videoRef}
         src={videoSrc}
         className="w-full h-full object-contain"
-        onClick={togglePlayPause}
+        onClick={handlePlayPause}
         playsInline
         preload="metadata"
         poster={videoFile ? undefined : 'https://images.unsplash.com/photo-1611162616475-46b635cb6868?auto=format&fit=crop&w=800&q=80'}
@@ -149,20 +157,27 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         onError={handleVideoError}
       />
 
-      <VideoPlayerControls
+      <div ref={preroll.overlayRef} aria-label="Google video advertisement"
+        className={`absolute inset-0 z-30 ${preroll.active ? '' : 'pointer-events-none invisible'}`} />
+      {preroll.active && !preroll.started && (
+        <div role="status" className="absolute inset-0 z-40 pointer-events-none flex items-center justify-center bg-black/70 text-white">
+          Loading advertisement…
+        </div>
+      )}
+      {!preroll.active && <VideoPlayerControls
         isPlaying={isPlaying}
         currentTime={currentTime}
         duration={duration}
         volume={volume}
         isMuted={isMuted}
-        onPlayPause={togglePlayPause}
+        onPlayPause={handlePlayPause}
         onProgressChange={handleProgressChange}
         onVolumeChange={handleVolumeChange}
         onToggleMute={toggleMute}
         onToggleFullscreen={toggleFullscreen}
         onSkip={skip}
         controlsVisible={controlsVisible}
-      />
+      />}
     </div>
   );
 };

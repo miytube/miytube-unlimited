@@ -50,7 +50,7 @@ export const VideoPlayerControls: React.FC<VideoPlayerControlsProps> = ({
       
       <div className="video-controls-buttons">
         <div className="flex items-center gap-3">
-          <button onClick={onPlayPause} className="hover:text-primary transition-colors">
+          <button aria-label={isPlaying ? "Pause video" : "Play video"} onClick={onPlayPause} className="hover:text-primary transition-colors">
             {isPlaying ? <Pause size={20} /> : <Play size={20} />}
           </button>
           

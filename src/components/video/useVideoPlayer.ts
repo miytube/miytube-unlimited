@@ -23,7 +23,7 @@ export const useVideoPlayer = (autoPlay: boolean = false) => {
           console.error('Error playing video:', error);
         });
       }
-      setIsPlaying(!isPlaying);
+
     }
   };
   
@@ -101,6 +101,9 @@ export const useVideoPlayer = (autoPlay: boolean = false) => {
       }
     };
     
+    const handlePlay = () => setIsPlaying(true);
+    const handlePause = () => setIsPlaying(false);
+
     const handleEnded = () => {
       setIsPlaying(false);
     };
@@ -118,6 +121,8 @@ export const useVideoPlayer = (autoPlay: boolean = false) => {
       video.addEventListener('timeupdate', handleTimeUpdate);
       video.addEventListener('durationchange', handleDurationChange);
       video.addEventListener('ended', handleEnded);
+      video.addEventListener('play', handlePlay);
+      video.addEventListener('pause', handlePause);
       video.addEventListener('canplay', handleCanPlay);
     }
     
@@ -126,6 +131,8 @@ export const useVideoPlayer = (autoPlay: boolean = false) => {
         video.removeEventListener('timeupdate', handleTimeUpdate);
         video.removeEventListener('durationchange', handleDurationChange);
         video.removeEventListener('ended', handleEnded);
+        video.removeEventListener('play', handlePlay);
+        video.removeEventListener('pause', handlePause);
         video.removeEventListener('canplay', handleCanPlay);
       }
       
