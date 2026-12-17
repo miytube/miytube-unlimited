@@ -1,8 +1,10 @@
 import { useState, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { getCurrentSiteId } from '@/config/sites';
 
 interface SearchResult {
   id: string;
+  local_id?: string | null;
   title: string;
   description: string | null;
   thumbnail_url: string | null;
@@ -22,6 +24,8 @@ interface AISearchResults {
   searchIntent: string;
   detectedCategory: string | null;
   totalResults: number;
+  page: number;
+  totalPages: number;
 }
 
 export const useAISearch = () => {
@@ -33,7 +37,7 @@ export const useAISearch = () => {
 
   const search = async (
     query: string,
-    options?: { category?: string; sortBy?: string; limit?: number }
+    options?: { category?: string; sortBy?: string; limit?: number; page?: number }
   ): Promise<AISearchResults | null> => {
     if (!query.trim()) return null;
 
@@ -42,17 +46,11 @@ export const useAISearch = () => {
     setError(null);
 
     try {
-      // AI search requires authentication — skip silently for anonymous users
-      // and let the local fallback handle results.
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (!sessionData.session) {
-        if (mySeq === requestSeqRef.current) setResults(null);
-        return null;
-      }
-
       const { data, error: fnError } = await supabase.functions.invoke('ai-search', {
         body: {
           query,
+          site: getCurrentSiteId(),
+          page: options?.page || 1,
           category: options?.category,
           sortBy: options?.sortBy || 'relevance',
           limit: options?.limit || 20,
@@ -63,7 +61,8 @@ export const useAISearch = () => {
 
       if (fnError) {
         console.error('AI search error:', fnError);
-        // Don't surface as a hard error — local results still render.
+        setResults(null);
+        setError('Videos could not be loaded. Please try again.');
         return null;
       }
 
@@ -72,6 +71,8 @@ export const useAISearch = () => {
     } catch (err) {
       if (mySeq !== requestSeqRef.current) return null;
       console.error('AI search failed:', err);
+      setResults(null);
+      setError('Videos could not be loaded. Please try again.');
       return null;
     } finally {
       if (mySeq === requestSeqRef.current) {

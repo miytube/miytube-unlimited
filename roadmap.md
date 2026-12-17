@@ -121,3 +121,7 @@
 - [x] Music Legends hub (/music-legends) and 11 artist pages with automatic video shelves, genre filter, Music page and side menu links, search listings; 31 tests passed, checked on computer and phone. Awaiting publishing.
 - [ ] Forward miytubemusiclegends.com to miytube.com/music-legends — owner sets this at the domain registrar/Contabo.
 - [ ] Music page drop-down menus vs plain links — waiting on the owner's answer.
+
+## Video search integrity
+- [x] Page and deployed search function share exact-phrase priority, all-word matching, complete matching-row retrieval and 20-video pagination; automatic AI keyword calls removed.
+- [x] John Legend returns 55 matches across three pages; real older results, reload, newest/category filters, local-id watch link, empty state and failed-read/retry verified. Ten search regressions and nine related blog/view-counter tests pass. Frontend awaits publishing.
