@@ -73,12 +73,9 @@ export async function fetchVideoSearch(client: VideoSearchClient, site: string, 
     while (true) {
       let request = client.from(table).select('*').eq('site', site);
       if (category) request = request.eq('category', category);
-      const fields = ['title', 'description', ...(table === 'uploaded_videos_public' ? ['file_name'] : [])];
+      const fields = ['title', 'description', 'video_search_tags', ...(table === 'uploaded_videos_public' ? ['file_name'] : [])];
       // Each OR is one word across fields; successive ORs are ANDed by PostgREST.
-      for (const term of terms) {
-        const tag = (value: string) => JSON.stringify(value.replace(/[{}]/g, ' '));
-        request = request.or(`${termFilter(term, fields)},tags.cs.{${tag(term)}},tags.cs.{${tag(query.trim())}}`);
-      }
+      for (const term of terms) request = request.or(termFilter(term, fields));
       const { data, error } = await request.order('created_at', { ascending: false }).order('id', { ascending: false }).range(offset, offset + 499);
       if (error) throw new Error(error.message);
       if (!data?.length) break;

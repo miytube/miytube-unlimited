@@ -21,6 +21,16 @@ describe('Video search integrity', () => {
     assert.equal(rankSearchVideos([video('All of Me', { tags: ['John Legend'] })], 'John Legend').length, 1);
     assert.equal(rankSearchVideos([video('周杰倫演唱會')], '周杰倫').length, 1);
   });
+  test('mixed-case multiword tags match lowercase full names and constituent words', () => {
+    const clip = video('All of Me', { tags: ['John Legend'] });
+    for (const query of ['john legend', 'john', 'legend', 'JOHN LEGEND']) {
+      assert.deepEqual(rankSearchVideos([clip], query), [clip]);
+    }
+  });
+  test('article substring filters retain wildcard delimiters and escape only user text', () => {
+    assert.equal(termFilter('legend', ['title']), 'title.ilike."%legend%"');
+    assert.equal(termFilter('100%', ['title']), 'title.ilike."%100\\%%"');
+  });
   test('generic media terms do not exclude actual artist matches', () => {
     assert.deepEqual(searchTerms('The Beatles official video'), ['beatles']);
   });
@@ -65,7 +75,10 @@ describe('Video search integrity', () => {
     assert.deepEqual(calls.filter(c => c.table === 'uploaded_videos_public').map(c => c.offset), [0, 1, 2, 3]);
     for (const call of calls) {
       assert.ok(call.filters.includes('site=miytube')); assert.ok(call.filters.includes('category=music'));
-      assert.equal(call.filters.filter(f => f.includes('.ilike.')).length, 2);
+      const wordFilters = call.filters.filter(f => f.includes('.ilike.'));
+      assert.equal(wordFilters.length, 2);
+      assert.ok(wordFilters.every(f => f.includes('video_search_tags.ilike.')));
+      assert.ok(!wordFilters.some(f => f.includes('tags.cs.')));
       if (call.table === 'music_videos') assert.ok(!call.filters.join(' ').includes('file_name'));
     }
   });

@@ -9,12 +9,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AdSlot } from '@/components/ads/AdSlot';
 import { supabase } from '@/integrations/supabase/client';
 import { getCurrentSiteId } from '@/config/sites';
-import { fetchVideoSearch, videoSearchPage, type VideoSearchSort, type VideoSearchClient } from '../../supabase/functions/_shared/videoSearch';
+import { fetchVideoSearch, videoSearchPage, termFilter, type VideoSearchSort, type VideoSearchClient } from '../../supabase/functions/_shared/videoSearch';
 
 // A pasted URL / path like "/blog/some-title-78392" should search its words.
 const normalizeQuery = (raw: string) => {
   const q = raw.trim();
-  if (!/[\/]|^https?:/i.test(q)) return q;
+  if (!/[/]|^https?:/i.test(q)) return q;
   const last = q.split('?')[0].split('#')[0].split('/').filter(Boolean).pop() || q;
   return last.replace(/-\d{3,}$/, '').replace(/[-_]+/g, ' ').trim();
 };
@@ -60,8 +60,14 @@ const Search = () => {
     queryFn: async () => {
       const tokens = query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(t => t.length >= 3).slice(0, 6);
       const slugGuess = rawQuery.trim().split('?')[0].split('#')[0].split('/').filter(Boolean).pop() || '';
-      const literal = (value: string) => JSON.stringify(value.replace(/[\\%_]/g, '\\$&'));
-      const filters = tokens.flatMap(t => ['title', 'excerpt', 'content', 'slug'].map(field => `${field}.ilike.${literal(`%${t}%`)}`));
+      if (/\/blog\//i.test(rawQuery) && slugGuess) {
+        const { data, error } = await supabase.from('blog_posts').select('id, title, slug, excerpt, cover_image_url, created_at, views')
+          .eq('is_published', true).eq('site', site).eq('slug', slugGuess);
+        if (error) throw error;
+        if (data?.length) return data;
+      }
+      const literal = (value: string) => JSON.stringify(value);
+      const filters = tokens.map(t => termFilter(t, ['title', 'excerpt', 'content', 'slug']));
       if (slugGuess) filters.push(`slug.eq.${literal(slugGuess)}`);
       if (!filters.length) return [];
       const { data, error } = await supabase.from('blog_posts').select('id, title, slug, excerpt, cover_image_url, created_at, views')

@@ -124,4 +124,4 @@
 
 ## Video search integrity
 - [x] Page and deployed search function share exact-phrase priority, all-word matching, complete matching-row retrieval and 20-video pagination; automatic AI keyword calls removed.
-- [x] John Legend returns 55 matches across three pages; real older results, reload, newest/category filters, local-id watch link, empty state and failed-read/retry verified. Ten search regressions and nine related blog/view-counter tests pass. Frontend awaits publishing.
+- [x] John Legend returns 55 matches across three pages; real older results, reload, newest/category filters, local-id watch link, empty state and failed-read/retry verified. Twelve search regressions and nine related blog/view-counter tests pass. Independent review fixes verified: case-insensitive multiword tag candidates, real Kobe keyword/article-link discovery and controlled tag-only searches. Frontend awaits publishing.

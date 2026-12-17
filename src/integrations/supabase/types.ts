@@ -1410,8 +1410,9 @@ export type Database = {
           video_url: string | null
           views: number
           watch_time_seconds: number
+          video_search_tags: string | null
         }
-        ComputedFields: never
+        ComputedFields: "video_search_tags"
         Insert: {
           category?: string | null
           click_through_rate?: number | null
@@ -2404,8 +2405,9 @@ export type Database = {
           video_url: string | null
           views: number | null
           youtube_video_id: string | null
+          video_search_tags: string | null
         }
-        ComputedFields: never
+        ComputedFields: "video_search_tags"
         Insert: {
           category?: string | null
           cloud_url?: string | null
@@ -2810,6 +2812,21 @@ export type Database = {
       }
       sicbo_die: { Args: Record<PropertyKey, never>; Returns: number }
       sicbo_roll: { Args: { _bets: Json }; Returns: Json }
+      video_search_tags:
+        | {
+            Args: { "": Database["public"]["Tables"]["music_videos"]["Row"] }
+            Returns: {
+              error: true
+            } & "the function public.video_search_tags with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache"
+          }
+        | {
+            Args: {
+              "": Database["public"]["Views"]["uploaded_videos_public"]["Row"]
+            }
+            Returns: {
+              error: true
+            } & "the function public.video_search_tags with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache"
+          }
     }
     Enums: {
       ad_campaign_status:
