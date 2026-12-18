@@ -1,6 +1,7 @@
 ## Google video pre-roll
 - [x] Prepare consent-gated, click-started IMA for explicitly rights-cleared native watch videos. Eight safeguard tests pass; real native playback checked on desktop/phone, no unconfigured IMA request, independent review clean. Live ad playback not tested without approved tag.
-- [ ] Activate live ads — requires owner’s approved Google Ad Manager VAST tag, rights-cleared video list, eligible demand and Google-certified consent setup where required. No sample tag used on the site.
+- [x] Connect the owner’s live Google VAST tag and approve only the Toyota Tacoma battery-replacement native watch video; nine safeguard tests passed, and browser checks verified consent gating, the real Google request, no-fill playback recovery and no Google request on an unapproved native video.
+- [ ] Fill live video demand — Google returned an empty VAST response in the real test, so no advertisement played. Eligible Ad Manager line-item/demand setup and Google-certified consent where required remain; frontend awaits publishing.
 
 ## Car Repairs air-filter watchpages
 - [x] Link CarVehicleInfo engine, cabin and wiper cards directly to their separate MiyTube watchpages; 24 tests and all three browser clicks passed, phone link checked, standalone update prepared.

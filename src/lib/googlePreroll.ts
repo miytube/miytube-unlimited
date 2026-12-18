@@ -1,14 +1,14 @@
-/** Live setup stays off until the owner supplies an approved tag and rights-cleared IDs. */
+/** Only owner-approved native Watch IDs may use the live Google video tag. */
 export const GOOGLE_VIDEO_ADS: { tagUrl: string; approvedVideoIds: readonly string[] } = {
-  tagUrl: '',
-  approvedVideoIds: [],
+  tagUrl: 'https://pubads.g.doubleclick.net/gampad/live/ads?iu=/22673549097/MiyTube_Watch_Preroll&description_url=https%3A%2F%2Fmiytube.com&tfcd=0&npa=0&sz=640x480&gdfp_req=1&unviewed_position_start=1&output=vast&env=vp&impl=s&correlator=',
+  approvedVideoIds: ['upload-1797355050892-0c9c8978'],
 };
 
 export function validGoogleVideoTag(raw: string): boolean {
   try {
     const url = new URL(raw);
     return url.protocol === 'https:' && url.hostname === 'pubads.g.doubleclick.net' &&
-      url.pathname === '/gampad/ads' && !!url.searchParams.get('iu');
+      (url.pathname === '/gampad/ads' || url.pathname === '/gampad/live/ads') && !!url.searchParams.get('iu');
   } catch { return false; }
 }
 

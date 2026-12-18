@@ -22,8 +22,14 @@ function fixture() {
     counts: () => ({ finished, started, destroyed, requests, paused }) };
 }
 describe('Google video pre-roll safeguards', () => {
-  test('ships disabled with no fabricated live tag or rights approval', () => {
-    assert.equal(GOOGLE_VIDEO_ADS.tagUrl, ''); assert.deepEqual(GOOGLE_VIDEO_ADS.approvedVideoIds, []);
+  test('uses only the owner-supplied live tag and approved native video', () => {
+    assert.equal(new URL(GOOGLE_VIDEO_ADS.tagUrl).pathname, '/gampad/live/ads');
+    assert.deepEqual(GOOGLE_VIDEO_ADS.approvedVideoIds, ['upload-1797355050892-0c9c8978']);
+    assert.equal(canRequestPreroll(GOOGLE_VIDEO_ADS.tagUrl, true, true), true);
+  });
+  test('accepts Google standard and live VAST tag paths', () => {
+    assert.equal(validGoogleVideoTag(tag), true);
+    assert.equal(validGoogleVideoTag(GOOGLE_VIDEO_ADS.tagUrl), true);
   });
   test('requires both explicit consent and rights approval', () => {
     assert.equal(canRequestPreroll(tag, true, true), true);
@@ -31,7 +37,7 @@ describe('Google video pre-roll safeguards', () => {
     assert.equal(canRequestPreroll(tag, true, false), false);
   });
   test('rejects invalid, insecure and look-alike ad hosts', () => {
-    for (const bad of ['', 'https://pubads.g.doubleclick.net.evil.test/gampad/ads?iu=x', tag.replace('https:', 'http:'), 'javascript:alert(1)', 'https://pubads.g.doubleclick.net/gampad/ads']) assert.equal(validGoogleVideoTag(bad), false);
+    for (const bad of ['', 'https://pubads.g.doubleclick.net.evil.test/gampad/ads?iu=x', tag.replace('https:', 'http:'), 'javascript:alert(1)', 'https://pubads.g.doubleclick.net/gampad/ads', 'https://pubads.g.doubleclick.net/gampad/live/ads']) assert.equal(validGoogleVideoTag(bad), false);
   });
   test('no-fill resumes content exactly once', () => {
     const f = fixture(); f.loaderEvents.error(); f.loaderEvents.error();
