@@ -22,6 +22,7 @@ interface AISearchResults {
   videos: SearchResult[];
   musicVideos: SearchResult[];
   searchIntent: string;
+  correctedQuery?: string | null;
   detectedCategory: string | null;
   totalResults: number;
   page: number;

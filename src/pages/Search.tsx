@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AdSlot } from '@/components/ads/AdSlot';
 import { supabase } from '@/integrations/supabase/client';
 import { getCurrentSiteId } from '@/config/sites';
-import { fetchVideoSearch, videoSearchPage, termFilter, type VideoSearchSort, type VideoSearchClient } from '../../supabase/functions/_shared/videoSearch';
+import { searchVideos, videoSearchPage, termFilter, type VideoSearchSort, type VideoSearchClient } from '../../supabase/functions/_shared/videoSearch';
 
 // A pasted URL / path like "/blog/some-title-78392" should search its words.
 const normalizeQuery = (raw: string) => {
@@ -26,11 +26,13 @@ const Search = () => {
   const categoryFilter = params.get('category') || 'all';
   const requestedPage = Number(params.get('page') || 1);
   const site = getCurrentSiteId();
-  const { data: matches, isPending, isError, refetch } = useQuery({
+  const { data: found, isPending, isError, refetch } = useQuery({
     queryKey: ['video-search', site, query, categoryFilter, sortBy],
-    queryFn: () => fetchVideoSearch(supabase as unknown as VideoSearchClient, site, query, categoryFilter !== 'all' ? categoryFilter : undefined, sortBy),
+    queryFn: () => searchVideos(supabase as unknown as VideoSearchClient, site, query, categoryFilter !== 'all' ? categoryFilter : undefined, sortBy),
     enabled: !!query.trim(), staleTime: 30_000, retry: false,
   });
+  const matches = found?.videos;
+  const correctedQuery = found?.correctedQuery || null;
   const result = videoSearchPage(matches || [], requestedPage);
   const loading = !!query && isPending;
   const categories = new Set((matches || []).map(v => v.category).filter(Boolean));
@@ -102,6 +104,7 @@ const Search = () => {
         {loading ? <div role="status" aria-label="Loading video results" className="flex items-center justify-center gap-2 py-12"><Loader2 className="h-5 w-5 animate-spin" />Searching videos...</div>
           : isError ? <div role="alert" className="text-center py-12 bg-card rounded-lg"><p className="mb-4">Videos could not be loaded. Please try again.</p><Button onClick={() => refetch()}>Try again</Button></div>
           : result.total > 0 ? <>
+            {correctedQuery && <p data-testid="search-spelling-note" className="mb-4 rounded-lg bg-card px-4 py-3 text-sm">No exact match for <span className="font-medium">"{query}"</span>. Showing the closest matches for <span className="font-semibold text-primary">"{correctedQuery}"</span>.</p>}
             <h2 className="text-lg font-medium mb-3">Videos ({result.total})</h2>
             <div data-testid="video-search-results" className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-fade-in">
               {result.videos.map(video => <VideoCard key={`${video.source}:${video.id}`} id={video.local_id || video.id} title={video.title}

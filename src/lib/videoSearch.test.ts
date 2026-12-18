@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchVideoSearch, rankSearchVideos, searchTerms, termFilter, videoSearchPage, type SearchVideo, type VideoSearchClient } from '../../supabase/functions/_shared/videoSearch';
+import { fetchVideoSearch, isNearMiss, nearMissPatterns, rankNearMissVideos, searchVideos, rankSearchVideos, searchTerms, termFilter, videoSearchPage, type SearchVideo, type VideoSearchClient } from '../../supabase/functions/_shared/videoSearch';
 const video = (title: string, extra: Partial<SearchVideo> = {}): SearchVideo => ({ id: title, title, created_at: '2026-01-01', ...extra });
 describe('Video search integrity', () => {
   test('exact John Legend outranks recent all-word mentions and rejects unrelated John/legends', () => {
@@ -85,5 +85,64 @@ describe('Video search integrity', () => {
   test('database errors are not misreported as no results', async () => {
     const request = { eq() { return request; }, or() { return request; }, order() { return request; }, range() { return request; }, get then() { const response = Promise.resolve({ data: null, error: { message: 'Search unavailable' } }); return response.then.bind(response); } };
     await assert.rejects(fetchVideoSearch({ from: () => ({ select: () => request }) }, 'miytube', 'John Legend'), /Search unavailable/);
+  });
+});
+describe('Search spelling safety net', () => {
+  const hootie = video('Hootie & The Blowfish - Hold My Hand (Official Music Video) [HD]');
+  const clientFor = (rows: SearchVideo[], calls: string[][] = []): VideoSearchClient => ({
+    from(table) {
+      const filters: string[] = []; let offset = 0; calls.push(filters);
+      const request = {
+        eq() { return request; }, or(filter: string) { filters.push(filter); return request; }, order() { return request; },
+        range(start: number) { offset = start; return request; },
+        get then() {
+          // Stand-in for the database: a row is returned when every word group has one pattern that fits its title.
+          const fits = (row: SearchVideo) => filters.every(group => [...group.matchAll(/ilike\."([^"]*)"/g)].some(m => new RegExp(m[1].split('%').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*'), 'i').test(row.title)));
+          const data = table === 'uploaded_videos_public' && offset === 0 ? rows.filter(fits) : [];
+          const response = Promise.resolve({ data, error: null });
+          return response.then.bind(response);
+        },
+      };
+      return { select: () => request };
+    },
+  });
+  test('"howtie and blow fish hold my hand" finds Hootie & The Blowfish - Hold My Hand', async () => {
+    const others = [video('Hootie & The Blowfish - Let Her Cry'), video('Hold My Hand - Jess Glynne'), video('Blow the fish horn')];
+    const result = await searchVideos(clientFor([hootie, ...others]), 'miytube', 'howtie and blow fish hold my hand');
+    assert.deepEqual(result.videos.map(v => v.title), [hootie.title]);
+    assert.equal(result.correctedQuery, 'hootie blowfish hold my hand');
+  });
+  test('a correctly spelled search never uses spelling guesses', async () => {
+    const calls: string[][] = [];
+    const landis = video('John Landis on Thriller');
+    const result = await searchVideos(clientFor([video('John Legend - All of Me'), landis, video('John Legand tribute')], calls), 'miytube', 'john legend');
+    assert.deepEqual(result.videos.map(v => v.title), ['John Legend - All of Me']);
+    assert.equal(result.correctedQuery, null);
+    assert.ok(calls.flat().length > 0 && !calls.flat().some(filter => /ilike\."%[^"%]+%[^"%]+%"/.test(filter)));
+  });
+  test('one wrong, missing, extra or swapped letter is accepted; two mistakes, a different first letter, short words and numbers are not', () => {
+    for (const [typed, word] of [['howtie', 'hootie'], ['jakson', 'jackson'], ['jacksson', 'jackson'], ['micheal', 'michael'], ['beyonse', 'beyonce'], ['jon', 'john'], ['beyonce', 'beyoncé']]) assert.ok(isNearMiss(typed, word), `${typed} → ${word}`);
+    for (const [typed, word] of [['legend', 'landis'], ['hendricks', 'hendrix'], ['gold', 'hold'], ['jon', 'jan'], ['john', 'jon'], ['my', 'may'], ['1988', '1989'], ['hootie', 'hootie']]) assert.ok(!isNearMiss(typed, word), `${typed} ≠ ${word}`);
+  });
+  test('every accepted near miss is covered by a database pattern', () => {
+    const fits = (typed: string, title: string) => nearMissPatterns(typed).some(p => new RegExp(p.split('%').join('.*')).test(title));
+    for (const [typed, title] of [['howtie', 'hootie'], ['jakson', 'jackson'], ['jacksson', 'jackson'], ['micheal', 'michael'], ['blowfish', 'blow fish'], ['beyonse', 'beyonce'], ['hootiee', 'hootie'], ['hooti', 'hootie']]) assert.ok(fits(typed, title) || title.includes(typed), `${typed} → ${title}`);
+    assert.deepEqual(nearMissPatterns('my'), []);
+    assert.deepEqual(nearMissPatterns('jon'), ['j%on', 'jo%n']);
+    assert.deepEqual(nearMissPatterns('1988'), []);
+  });
+  test('words typed together or apart still match, and the unrelated stay out', () => {
+    const apart = video('Blow Fish Blues');
+    assert.deepEqual(rankNearMissVideos([apart, video('Blowing in the Wind')], 'blowfish blues').videos, [apart]);
+    assert.deepEqual(rankNearMissVideos([hootie], 'hootie blow fish').videos, [hootie]);
+    assert.equal(rankNearMissVideos([video('John Landis on Thriller')], 'john legend').videos.length, 0);
+    assert.equal(rankNearMissVideos([video('Michael Jackson - Bad')], 'micheal jakson thriller').videos.length, 0);
+  });
+  test('videos with more correctly spelled words rank first', () => {
+    const close = video('Michael Jackson - Thriller', { created_at: '2020-01-01' }), further = video('Michel Jackson Thriller', { created_at: '2026-01-01' });
+    const result = rankNearMissVideos([further, close], 'michael jakson thriller');
+    assert.deepEqual(result.videos, [close, further]);
+    assert.equal(result.correctedQuery, 'michael jackson thriller');
+    assert.equal(rankNearMissVideos([video('Michel Jaxon Thriller')], 'michael jakson thriller').videos.length, 0);
   });
 });

@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
-import { fetchVideoSearch, videoSearchPage } from '../_shared/videoSearch.ts';
+import { searchVideos, videoSearchPage } from '../_shared/videoSearch.ts';
 
 const input = z.object({
   query: z.string().trim().min(1).max(500),
@@ -24,12 +24,12 @@ serve(async req => {
     const { query, category, sortBy, site, page, limit } = parsed.data;
     // Public metadata only, using the anon client and public upload view; no paid AI call.
     const client = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!);
-    const matches = await fetchVideoSearch(client, site, query, category, sortBy);
-    const result = videoSearchPage(matches, page, limit);
+    const found = await searchVideos(client, site, query, category, sortBy);
+    const result = videoSearchPage(found.videos, page, limit);
     return respond({
       videos: result.videos.filter(video => video.source === 'upload').map(video => ({ ...video, id: video.local_id || video.id })),
       musicVideos: result.videos.filter(video => video.source === 'music'),
-      searchIntent: query, detectedCategory: category || null,
+      searchIntent: found.correctedQuery || query, correctedQuery: found.correctedQuery, detectedCategory: category || null,
       totalResults: result.total, page: result.page, totalPages: result.totalPages,
     });
   } catch (error) {
