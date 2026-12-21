@@ -1,4 +1,4 @@
-import { GOOGLE_VIDEO_ADS, validGoogleVideoTag } from '@/lib/googlePreroll';
+import { GOOGLE_VIDEO_ADS, isGooglePrerollApproved, validGoogleVideoTag } from '@/lib/googlePreroll';
 import React, { useState, useEffect } from 'react';
 import { Layout } from '@/components/Layout';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
@@ -519,7 +519,7 @@ const Watch = () => {
                 <PrerollAd>
                   <YouTubeEmbed videoId={youtubeVideoId} title={video.title} />
                 </PrerollAd>
-              ) : validGoogleVideoTag(GOOGLE_VIDEO_ADS.tagUrl) && GOOGLE_VIDEO_ADS.approvedVideoIds.includes(video.id) ? (
+              ) : validGoogleVideoTag(GOOGLE_VIDEO_ADS.tagUrl) && isGooglePrerollApproved(video.id) ? (
                 <VideoPlayer key={video.id} adVideoId={video.id} videoFile={video.file} title={video.title} />
               ) : (
                 <PrerollAd>

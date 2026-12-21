@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CONSENT_CHANGE_EVENT, getStoredConsent } from '@/utils/consent';
-import { canRequestPreroll, GOOGLE_VIDEO_ADS, loadIma, startGooglePreroll, type ImaSdk } from '@/lib/googlePreroll';
+import { canRequestPreroll, GOOGLE_VIDEO_ADS, isGooglePrerollApproved, loadIma, startGooglePreroll, type ImaSdk } from '@/lib/googlePreroll';
 
 export function useGooglePreroll(videoRef: React.RefObject<HTMLVideoElement>, source: string, videoId?: string) {
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -9,7 +9,7 @@ export function useGooglePreroll(videoRef: React.RefObject<HTMLVideoElement>, so
   const attempted = useRef(false);
   const [active, setActive] = useState(false);
   const [started, setStarted] = useState(false);
-  const approved = !!videoId && GOOGLE_VIDEO_ADS.approvedVideoIds.includes(videoId);
+  const approved = isGooglePrerollApproved(videoId);
   useEffect(() => {
     let cancelled = false;
     attempted.current = false;

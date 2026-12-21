@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canRequestPreroll, startGooglePreroll, validGoogleVideoTag, GOOGLE_VIDEO_ADS, type ImaSdk } from './googlePreroll';
+import { canRequestPreroll, isGooglePrerollApproved, startGooglePreroll, validGoogleVideoTag, GOOGLE_VIDEO_ADS, type ImaSdk } from './googlePreroll';
 const tag = 'https://pubads.g.doubleclick.net/gampad/ads?iu=/123/test';
 function fixture() {
   const loaderEvents: Record<string, Function> = {}, managerEvents: Record<string, Function> = {};
@@ -22,10 +22,22 @@ function fixture() {
     counts: () => ({ finished, started, destroyed, requests, paused }) };
 }
 describe('Google video pre-roll safeguards', () => {
-  test('uses only the owner-supplied live tag and approved native video', () => {
+  test('uses the owner-supplied live tag with the approved sitewide native watch rollout', () => {
     assert.equal(new URL(GOOGLE_VIDEO_ADS.tagUrl).pathname, '/gampad/live/ads');
     assert.deepEqual(GOOGLE_VIDEO_ADS.approvedVideoIds, ['upload-1797355050892-0c9c8978']);
+    assert.equal(GOOGLE_VIDEO_ADS.allNativeWatchVideos, true);
     assert.equal(canRequestPreroll(GOOGLE_VIDEO_ADS.tagUrl, true, true), true);
+  });
+  test('accepts native watch IDs beyond the original pilot, including UUID IDs', () => {
+    assert.equal(isGooglePrerollApproved('upload-another-native-video'), true);
+    assert.equal(isGooglePrerollApproved('04e77c44-c381-4d76-a81d-754f371108c5'), true);
+  });
+  test('excludes players without a watch-only adVideoId (embeds, shorts feed and previews)', () => {
+    assert.equal(isGooglePrerollApproved(), false);
+    assert.equal(isGooglePrerollApproved(''), false);
+  });
+  test('sitewide native videos still require consent', () => {
+    assert.equal(canRequestPreroll(GOOGLE_VIDEO_ADS.tagUrl, isGooglePrerollApproved('upload-another-native-video'), false), false);
   });
   test('accepts Google standard and live VAST tag paths', () => {
     assert.equal(validGoogleVideoTag(tag), true);
