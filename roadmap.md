@@ -131,4 +131,4 @@
 
 ## Beauty & Personal Care
 - [x] New main category under Lifestyle & People with Skincare, Fragrance, Personal Grooming and Nail Care shelves, landing page, upload choices and Create Page support; 5 rule tests pass, checked on computer and phone. Awaiting publishing.
-- [ ] Whether Cosmetics and Hair move under Beauty & Personal Care — waiting on the owner's answer; both left untouched.
+- [x] Owner clarified Beauty & Personal Care is the parent for adding subcategories such as Fragrance and Perfumes; Cosmetics and Hair remain untouched.
