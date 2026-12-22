@@ -47,6 +47,7 @@ import { royalGuardsSubcategories } from './royalGuards';
 import { airportsSubcategories } from './airports';
 import { engineeringDisastersSubcategories } from './engineeringDisasters';
 import { debateSubcategories } from './debate';
+import { beautySubcategories } from './beauty';
 
 // Merge all subcategory mappings
 export const subcategoryMappings: SubcategoryMapping = {
@@ -97,6 +98,7 @@ export const subcategoryMappings: SubcategoryMapping = {
   ...airportsSubcategories,
   ...engineeringDisastersSubcategories,
   ...debateSubcategories,
+  ...beautySubcategories,
 };
 
 // Re-export types

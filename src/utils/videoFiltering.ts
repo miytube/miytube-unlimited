@@ -5,6 +5,7 @@
  */
 
 import { UploadedVideo } from '@/context/UploadedVideosContext';
+import { beautyPageShelf, filterBeautyVideos } from '@/data/beautyPersonalCare';
 import { normalizeCategoryValue } from '@/utils/normalizeCategory';
 import { debateWatchSlug, debateWatchTitle } from '@/data/subcategoryMappings/debate';
 
@@ -254,6 +255,11 @@ export const filterVideosBySubcategory = (
         subcategory === child || subcategory === failsKey;
     });
   }
+
+  // Beauty & Personal Care takes only explicit assignments, so Cosmetics,
+  // Hair and stray "beauty" tags never land on its shelves.
+  const beautyShelf = beautyPageShelf(keyLower);
+  if (beautyShelf !== null) return filterBeautyVideos(videos, beautyShelf);
 
   // Debate has an explicit category boundary: tags and approximate words must
   // never pull sports or unrelated news into its new watchpage.

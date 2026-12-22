@@ -1,6 +1,7 @@
 
 import React from 'react';
-import { Heart, Baby, Users, Sparkles, Scissors, HeartHandshake, BadgeCheck } from 'lucide-react';
+import { Heart, Baby, Users, Sparkles, Scissors, HeartHandshake, BadgeCheck, Flower2 } from 'lucide-react';
+import { BEAUTY_GROUP } from '@/data/beautyPersonalCare';
 import { SidebarCategoryLinks } from './SidebarCategoryLinks';
 
 export const lifestyleRelationshipsLinks = [
@@ -35,6 +36,7 @@ export const lifestyleRelationshipsLinks = [
       { id: 'babies-fails', label: 'Baby Fails', path: '/babies/fails' }
     ]
   },
+  { ...BEAUTY_GROUP, icon: Flower2 },
   { 
     id: 'cosmetics', 
     icon: Sparkles, 

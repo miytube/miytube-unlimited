@@ -84,6 +84,8 @@ import GenericCategoryPage from "@/components/GenericCategoryPage";
 import GenericSubcategoryPage from "@/pages/categories/GenericSubcategoryPage";
 import Trains from "@/pages/Trains";
 import Swimming from "@/pages/Swimming";
+import BeautyPersonalCare from "@/pages/BeautyPersonalCare";
+import { BEAUTY_BASE_PATH, BEAUTY_SHELVES, beautyShelfPath } from "@/data/beautyPersonalCare";
 import Floods from "@/pages/Floods";
 import LakesRivers from "@/pages/LakesRivers";
 import Mammals from "@/pages/Mammals";
@@ -202,6 +204,12 @@ export const mainRoutes = [
   // New landing pages for Trains, Swimming, and Floods
   <Route key="trains" path="/trains" element={<Trains />} />,
   <Route key="swim" path="/swim" element={<Swimming />} />,
+  <Route key="beauty-and-personal-care" path={BEAUTY_BASE_PATH} element={<BeautyPersonalCare />} />,
+  ...BEAUTY_SHELVES.map((shelf) => (
+    <Route key={`beauty-${shelf.slug}`} path={beautyShelfPath(shelf.slug)} element={<GenericSubcategoryPage />} />
+  )),
+  <Route key="beauty-short" path="/beauty" element={<Navigate to={BEAUTY_BASE_PATH} replace />} />,
+  <Route key="beauty-personal-care-short" path="/beauty-personal-care" element={<Navigate to={BEAUTY_BASE_PATH} replace />} />,
   <Route key="floods" path="/floods" element={<Floods />} />,
   <Route key="lakes-rivers" path="/lakes-rivers" element={<LakesRivers />} />,
   

@@ -16,6 +16,7 @@ export const sidebarMainCategoryOptions: SidebarMainCategoryOption[] = [
   { slug: 'autos-vehicles', name: 'Cars & Vehicles' },
   { slug: 'babies', name: 'Babies & Infants' },
   { slug: 'beaches', name: 'Beaches & Lagoons' },
+  { slug: 'beauty-and-personal-care', name: 'Beauty & Personal Care' },
   { slug: 'bible', name: 'Bible & Religion' },
   { slug: 'bloopers', name: 'Bloopers' },
   { slug: 'boats', name: 'Boats' },
