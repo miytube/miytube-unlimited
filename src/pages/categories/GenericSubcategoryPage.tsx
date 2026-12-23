@@ -13,6 +13,7 @@ import { filterVideosBySubcategory } from '@/utils/videoFiltering';
 import { getSidebarMainCategoryRoute } from '@/data/sidebarMainCategories';
 import { normalizeCategoryValue } from '@/utils/normalizeCategory';
 import { subcategoryMappings } from '@/data/subcategoryMappings';
+import { usePageSEO } from '@/hooks/usePageSEO';
 
 
 const GenericSubcategoryPage = () => {
@@ -78,6 +79,23 @@ const GenericSubcategoryPage = () => {
       (!customWatchSlug || matchedCustomWatch)
   );
 
+  const displayTitle = isCustomRoute && matchedCustomCat
+    ? matchedCustomWatch?.name || matchedCustomSub?.name || matchedCustomCat.name
+    : isStaticWatchRoute
+      ? formatSlugTitle(leafSlug)
+    : pageTitle;
+  const displayDescription = isCustomRoute && matchedCustomCat
+    ? matchedCustomWatch?.description || matchedCustomSub?.description || matchedCustomCat.description || pageDescription
+    : isStaticWatchRoute
+      ? `Explore videos and content about ${formatSlugTitle(leafSlug).toLowerCase()}`
+    : pageDescription;
+  const pageSummary = displayDescription?.trim();
+  usePageSEO({
+    title: `${displayTitle} | MiyTube`,
+    description: [`Watch ${displayTitle} videos on MiyTube.`, pageSummary].filter(Boolean).join(' '),
+    path: currentPath,
+  });
+
   if (!isKnown && customCategoriesLoading) {
     return (
       <Layout>
@@ -97,16 +115,6 @@ const GenericSubcategoryPage = () => {
     return <Navigate to="/" replace />;
   }
 
-  const displayTitle = isCustomRoute && matchedCustomCat
-    ? matchedCustomWatch?.name || matchedCustomSub?.name || matchedCustomCat.name
-    : isStaticWatchRoute
-      ? formatSlugTitle(leafSlug)
-    : pageTitle;
-  const displayDescription = isCustomRoute && matchedCustomCat
-    ? matchedCustomWatch?.description || matchedCustomSub?.description || matchedCustomCat.description || pageDescription
-    : isStaticWatchRoute
-      ? `Explore videos and content about ${formatSlugTitle(leafSlug).toLowerCase()}`
-    : pageDescription;
   const DisplayIcon = isCustomRoute ? Film : IconComponent;
   const subcategoryVideos = isCustomRoute && matchedCustomCat
     ? getVideosByCategory(

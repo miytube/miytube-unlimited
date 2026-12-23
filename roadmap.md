@@ -1,3 +1,8 @@
+## About and category-page clarity
+- [x] Replaced inflated team and audience claims with the real founder-led MiyTube ecosystem story and saved the approved positioning.
+- [x] Gave generic category pages accurate titles, summaries and canonical addresses; restored the missing Kids parent definition so /kids no longer redirects Home.
+- [x] Verified About, Kids and Kids Education titles/summaries plus desktop and phone rendering; publish is required for the live site.
+
 ## Google video pre-roll
 - [x] Expand the owner-approved rollout to all native Watch videos, preserving consent, click startup, no-fill recovery and exclusions for embeds, Shorts feed and previews; 12 safeguard tests and desktop/phone real-content playback with simulated no-fill, consent denial and Shorts-feed exclusion passed. Frontend awaits publishing; paid ad playback not verified.
 - [x] Prepare consent-gated, click-started IMA for explicitly rights-cleared native watch videos. Eight safeguard tests pass; real native playback checked on desktop/phone, no unconfigured IMA request, independent review clean. Live ad playback not tested without approved tag.

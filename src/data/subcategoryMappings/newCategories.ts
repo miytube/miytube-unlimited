@@ -849,6 +849,12 @@ export const newCategorySubcategories: SubcategoryMapping = {
   },
 
   // ============ KIDS ============
+  '/kids': {
+    title: 'Kids',
+    description: 'Kids videos, learning, cartoons, animals and animation',
+    icon: Baby,
+    parent: { route: '/', name: 'Home' }
+  },
   '/kids/beauty': {
     title: 'Kids Beauty & Cosmetics',
     description: 'Kids beauty and health',
