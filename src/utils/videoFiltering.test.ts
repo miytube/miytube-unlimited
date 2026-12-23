@@ -44,6 +44,19 @@ describe('subcategory filtering integrity', () => {
       assert.deepEqual(filterVideosBySubcategory(videos, 'Calisthenics Workout', key).map((v) => v.id), ['earlier', 'newer']);
     }
   });
+  test('Streets & Night Life includes current and legacy Travel assignments and links to its watch page', () => {
+    const videos = [
+      makeVideo({ id: 'current', category: 'travel-events', subcategory: 'nightlife' }),
+      makeVideo({ id: 'legacy', category: 'travel', subcategory: 'nightlife' }),
+      makeVideo({ id: 'clubs', category: 'travel-events', subcategory: 'night-clubs' }),
+    ];
+    assert.deepEqual(
+      filterVideosBySubcategory(videos, 'Streets & Night Life', 'travel/nightlife').map((v) => v.id),
+      ['current', 'legacy'],
+    );
+    assert.equal(getUploadDestinationRoute('travel-events', 'nightlife'), '/travel/nightlife');
+    assert.equal(getUploadDestinationRoute('Travel & Events', 'Nightlife'), '/travel/nightlife');
+  });
   test('Debate uploads retain their category and reach the requested watchpage', () => {
     assert.ok(getKnownParentCategoryOptions().some((option) => option.id === 'debate'));
     const choices = getSubcategoryOptionsForCategory('debate');

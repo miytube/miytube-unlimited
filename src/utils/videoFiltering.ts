@@ -417,6 +417,7 @@ export const filterVideosBySubcategory = (
         'how-to-and-style': ['how-to-style'],
         'news': ['news-and-politics'],
         'news-and-politics': ['news'],
+        'travel': ['travel-events', 'travel-and-events'],
         'pets': ['pets-and-animals'],
         'pets-animals': ['pets-and-animals'],
         'pets-and-animals': ['pets-animals', 'pets'],
