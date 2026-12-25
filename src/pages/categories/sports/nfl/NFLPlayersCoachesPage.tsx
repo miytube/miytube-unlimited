@@ -4,12 +4,11 @@ import { Trophy, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { VideoCard } from '@/components/VideoCard';
 import { useUploadedVideos } from '@/context/UploadedVideosContext';
-import { filterVideosByCategory } from '@/utils/videoFiltering';
+import { filterVideosBySubcategory } from '@/utils/videoFiltering';
 
 const NFLPlayersCoachesPage = () => {
   const { uploadedVideos } = useUploadedVideos();
-  const keywords = ['nfl players', 'nfl coaches', 'sports-nfl-players', 'nfl interviews', 'quarterback', 'nfl coach'];
-  const videos = filterVideosByCategory(uploadedVideos, 'nfl players coaches', keywords);
+  const videos = filterVideosBySubcategory(uploadedVideos, 'NFL Players & Coaches', 'sports/nfl/players');
 
   return (
     <Layout>

@@ -240,6 +240,25 @@ export const filterVideosBySubcategory = (
   const titleLower = pageTitle.toLowerCase().trim();
   const keyLower = mappingKey.toLowerCase().trim();
 
+  // Player shelves use explicit league + child assignments, not generic tags.
+  // Both dedicated NFL pages and generic league pages read this same rule.
+  const playerKey = keyLower.replace(/^\/+/, '').replace(/\//g, '-');
+  const playerLeague = /^sports-(nfl|nba|mlb|nhl|wnba|afl)-players$/.exec(playerKey)?.[1];
+  const aflUnderNFL = playerKey === 'sports-nfl-afl-players';
+  if (playerLeague || aflUnderNFL) {
+    const league = aflUnderNFL ? 'afl' : playerLeague!;
+    const parents = new Set([league, `sports-${league}`, `${league}-football`, `${league}-basketball`, `${league}-baseball`, `${league}-hockey`].map(normalizeCategoryValue));
+    const children = new Set(['players', `${league}-players`, `sports-${league}-players`, `${league}-players-coaches`, `${league}-players-and-coaches`]);
+    return videos.filter((video) => {
+      const category = normalizeCategoryValue(video.category);
+      const subcategory = normalizeCategoryValue(video.subcategory);
+      return (parents.has(category) && children.has(subcategory)) ||
+        category === `sports-${league}-players` || category === `${league}-players` ||
+        (category === 'sports' && subcategory === `${league}-players`) ||
+        (league === 'afl' && ['nfl', 'sports-nfl'].includes(category) && subcategory === 'afl-players');
+    });
+  }
+
   // Fails is independent: accept explicit assignments, never generic tags.
   const failsKey = keyLower.replace(/^\/+/, '').replace(/\//g, '-');
   if (['fails', 'fails-expensive', 'fails-people'].includes(failsKey)) {

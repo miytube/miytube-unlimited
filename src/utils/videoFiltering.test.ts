@@ -19,6 +19,35 @@ const makeVideo = (over: Partial<UploadedVideo> & { id: string }): UploadedVideo
   }) as unknown as UploadedVideo;
 
 describe('subcategory filtering integrity', () => {
+  test('NFL players includes current and legacy uploads without games, AFL or unrelated tags', () => {
+    const videos = [
+      makeVideo({ id: 'current', category: 'nfl', subcategory: 'players' }),
+      makeVideo({ id: 'legacy', category: 'sports-nfl', subcategory: 'players' }),
+      makeVideo({ id: 'games', category: 'nfl', subcategory: 'nfl-games', tags: ['nfl players', 'sports-nfl-players'] }),
+      makeVideo({ id: 'afl', category: 'nfl', subcategory: 'afl-players' }),
+      makeVideo({ id: 'nba', category: 'nba', subcategory: 'players' }),
+      makeVideo({ id: 'news', category: 'news', subcategory: 'players', tags: ['quarterback'] }),
+    ];
+    for (const key of ['sports/nfl/players', 'sports-nfl-players']) {
+      assert.deepEqual(filterVideosBySubcategory(videos, 'NFL Players & Coaches', key).map(v => v.id), ['current', 'legacy']);
+    }
+    assert.equal(getUploadDestinationRoute('nfl', 'players'), '/sports/nfl/players');
+    assert.equal(getUploadDestinationRoute('sports-nfl', 'players'), '/sports/nfl/players');
+  });
+  test('neighboring player shelves keep league assignments separate on all aliases', () => {
+    const videos = ['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'afl'].flatMap(league => [
+      makeVideo({ id: league, category: league, subcategory: 'players' }),
+      makeVideo({ id: `${league}-old`, category: `sports-${league}`, subcategory: 'players' }),
+      makeVideo({ id: `${league}-game`, category: league, subcategory: 'games', tags: [`sports-${league}-players`] }),
+    ]);
+    videos.push(makeVideo({ id: 'afl-under-nfl', category: 'nfl', subcategory: 'afl-players' }));
+    for (const league of ['nba', 'mlb', 'nhl', 'wnba', 'afl']) {
+      const expected = [league, `${league}-old`, ...(league === 'afl' ? ['afl-under-nfl'] : [])];
+      for (const key of [`sports/${league}/players`, `sports-${league}-players`, ...(league === 'afl' ? ['sports/nfl/afl-players'] : [])]) {
+        assert.deepEqual(filterVideosBySubcategory(videos, `${league.toUpperCase()} Players & Coaches`, key).map(v => v.id), expected);
+      }
+    }
+  });
   test('Alternative Pop & Electropop keeps its own page and stays off Alternative, Others', () => {
     assert.deepEqual(canonicalizeCategoryAssignment('Music', 'Alternative Pop & Electropop'), {
       category: 'music', subcategory: 'alternative-pop-and-electropop',

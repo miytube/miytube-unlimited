@@ -4,12 +4,11 @@ import { Trophy, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { VideoCard } from '@/components/VideoCard';
 import { useUploadedVideos } from '@/context/UploadedVideosContext';
-import { filterVideosByCategory } from '@/utils/videoFiltering';
+import { filterVideosBySubcategory } from '@/utils/videoFiltering';
 
 const AFLPlayersCoachesPage = () => {
   const { uploadedVideos } = useUploadedVideos();
-  const keywords = ['afl players', 'afl coaches', 'sports-afl-players', 'australian football players', 'afl interviews'];
-  const videos = filterVideosByCategory(uploadedVideos, 'afl players coaches', keywords);
+  const videos = filterVideosBySubcategory(uploadedVideos, 'AFL Players & Coaches', 'sports/nfl/afl-players');
 
   return (
     <Layout>
