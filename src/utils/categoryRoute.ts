@@ -131,16 +131,27 @@ export const getUploadDestinationRoute = (category?: string, subcategory?: strin
     };
     return nflRoutes[sub] || '/sports/nfl';
   }
-  if (cleanCategory === 'sports-mlb' || cleanCategory === 'mlb') {
-    // Videos uploaded with category "sports-mlb" carry free-form subcategory
-    // slugs (e.g. "mlb-nl-playoffs-best-of-3") that don't match the static
-    // routes. Map them onto the real MLB pages so breadcrumb links work.
+  if (['sports-mlb', 'mlb', 'mlb-baseball'].includes(cleanCategory)) {
+    // Only exact legacy assignments use built-in shortcuts. New saved pages
+    // must not be swallowed merely because their names contain player/playoff.
     if (!cleanSubcategory) return '/sports/mlb';
-    if (cleanSubcategory.includes('nl') && cleanSubcategory.includes('playoff')) return '/sports/mlb/nl-playoffs';
-    if (cleanSubcategory.includes('al') && cleanSubcategory.includes('playoff')) return '/sports/mlb/al-playoffs';
-    if (cleanSubcategory.includes('world-series')) return '/sports/mlb/world-series';
-    if (cleanSubcategory.includes('player') || cleanSubcategory.includes('coach')) return '/sports/mlb/players';
-    return '/sports/mlb';
+    const legacyRoutes: Record<string, string> = {
+      'mlb-baseball': '/sports/mlb',
+      'sports-mlb-baseball': '/sports/mlb',
+      'all-mlb-baseball': '/sports/mlb',
+      'al-playoffs': '/sports/mlb/al-playoffs',
+      'nl-playoffs': '/sports/mlb/nl-playoffs',
+      'sports-mlb-playoffs-al': '/sports/mlb/al-playoffs',
+      'sports-mlb-playoffs-nl': '/sports/mlb/nl-playoffs',
+      'world-series': '/sports/mlb/world-series',
+      'sports-mlb-world-series': '/sports/mlb/world-series',
+      'mlb-world-series': '/sports/mlb/world-series',
+      'mlb-baseball-world-series': '/sports/mlb/world-series',
+      players: '/sports/mlb/players',
+      'sports-mlb-players': '/sports/mlb/players',
+      'mlb-players': '/sports/mlb/players',
+    };
+    return legacyRoutes[cleanSubcategory] || `/c/mlb-baseball/${cleanSubcategory}`;
   }
   if (cleanCategory === 'news' && cleanSubcategory === 'news-and-politics') {
     return '/news';

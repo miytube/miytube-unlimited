@@ -19,6 +19,34 @@ const makeVideo = (over: Partial<UploadedVideo> & { id: string }): UploadedVideo
   }) as unknown as UploadedVideo;
 
 describe('subcategory filtering integrity', () => {
+  test('custom MLB pages retain their destinations instead of keyword shortcuts', () => {
+    const slugs = [
+      'mlb-al-nl-baseball-retired-players-coaches-not-active-lifest',
+      'mlb-al-playoffs-best-of-3',
+      'mlb-nl-playoffs-best-of-5',
+      'future-world-series-coaches-interviews',
+    ];
+    for (const category of ['sports-mlb', 'mlb', 'mlb-baseball', 'MLB Baseball']) {
+      for (const slug of slugs) {
+        assert.equal(getUploadDestinationRoute(category, slug), `/c/mlb-baseball/${slug}`);
+      }
+    }
+  });
+  test('exact legacy MLB assignments still open their built-in pages', () => {
+    const destinations = {
+      players: '/sports/mlb/players',
+      'sports-mlb-players': '/sports/mlb/players',
+      'al-playoffs': '/sports/mlb/al-playoffs',
+      'nl-playoffs': '/sports/mlb/nl-playoffs',
+      'sports-mlb-world-series': '/sports/mlb/world-series',
+      'world-series': '/sports/mlb/world-series',
+      'sports-mlb-baseball': '/sports/mlb',
+    };
+    for (const [slug, route] of Object.entries(destinations)) {
+      assert.equal(getUploadDestinationRoute('sports-mlb', slug), route);
+    }
+    assert.equal(getUploadDestinationRoute('sports-mlb'), '/sports/mlb');
+  });
   test('NFL players includes current and legacy uploads without games, AFL or unrelated tags', () => {
     const videos = [
       makeVideo({ id: 'current', category: 'nfl', subcategory: 'players' }),
