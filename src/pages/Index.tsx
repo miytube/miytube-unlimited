@@ -133,6 +133,25 @@ const Index = () => {
           <span className="font-semibold text-primary">{site.name}</span> / Home
         </p>
 
+        <section aria-labelledby="holiday-message-title" className="mb-8 rounded-xl border border-primary/20 bg-card p-5 md:p-8">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">A holiday note · 2026</p>
+          <h2 id="holiday-message-title" className="text-xl font-semibold leading-tight text-foreground md:text-2xl">
+            Happy Holidays from the Hayes Family &amp; MiyTube
+          </h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+            As we close out a year of building, creating, and testing, my family and I want to thank you for making MiyTube part of your day.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
+            This year’s highlights include Sports Begins End and Music Legends, the Gaming Room, The Room, Avatar Studio, and MiyTube Mall — alongside connected services like Booksem and CarVehicleInfo.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
+            Whether you came to watch, play, explore, or become a subscriber, your support means the world to us. Wishing you and yours a joyful holiday season and a wonderful New Year.
+          </p>
+          <p className="mt-4 text-sm text-foreground md:text-base">
+            With appreciation,<br /><span className="font-semibold">Mark Hayes &amp; Family</span><br />MiyTube
+          </p>
+        </section>
+
         <CeoAnnouncement />
 
         {/* 3-pillar gateway — monetization, The Room, Booksem */}
